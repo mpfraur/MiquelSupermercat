@@ -1,18 +1,525 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Miguel Supermercat</title>
-  </head>
-  <body>
 
-  <h1>Catalog</h1>
-  <div id="catalog">
+<!doctype html>
+<html lang="ca">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="./src/style.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <title>Miquel Supermercat | Colònia de Sant Jordi</title>
+</head>
+
+<body>
+
+<div id="top-header">
+  <p>Enviament gratuït a partir de 50€</p>
+  <p>Enviaments a la Colònia de Sant Jordi</p>
+  <a href="tel:971655043">971 65 50 43</a>
+</div>
+
+
+<header>
+
+  <div id="header-content">
+
+    <a href="#" id="logo">
+      MIQUEL
+      <span>SUPERMERCAT</span>
+    </a>
+
+    <div id="search-container">
+      <input type="search" placeholder="Cerca productes...">
+      <button type="button">Cercar</button>
+    </div>
+
+    <div id="header-actions">
+      <a href="https://wa.me/34681153095">WhatsApp</a>
+      <a href="tel:971655043">Contacte</a>
+    </div>
 
   </div>
 
-  </body>
-  <script type="module" src="/src/CatalogLoader.js"></script>
+</header>
+
+
+<nav id="bottom-header">
+
+  <a href="#home">Inici</a>
+  <a href="#categories">Categories</a>
+  <a href="#catalog">Productes</a>
+  <a href="#services">Serveis</a>
+  <a href="#about">Nosaltres</a>
+  <a href="#schedule">Horaris</a>
+  <a href="#contact">Contacte</a>
+
+</nav>
+
+
+<main>
+
+  <!-- HERO -->
+  <section id="home">
+
+    <div id="hero-content">
+
+      <p class="subtitle">DES DE 1958</p>
+
+      <h1>Una petita empresa, un gran servei.</h1>
+
+      <p>
+        Productes de qualitat, productes locals
+        i el tracte proper de sempre.
+      </p>
+
+      <a href="#catalog" class="button">
+        Descobreix els nostres productes
+      </a>
+
+    </div>
+
+    <img
+            src="https://images.unsplash.com/photo-1542838132-92c53300491e"
+            alt="Fruita i verdura fresca"
+    >
+
+  </section>
+
+
+  <!-- CATEGORIES -->
+  <section id="categories">
+
+    <h2>Compra per categories</h2>
+
+    <div id="categories-container">
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1542838132-92c53300491e"
+                alt="Productes frescos"
+        >
+        <h3>Frescos</h3>
+      </article>
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1580913428735-bd3c269d6a82"
+                alt="Productes d'alimentació"
+        >
+        <h3>Alimentació</h3>
+      </article>
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1608198093002-ad4e0054843e"
+                alt="Pa i productes de forn"
+        >
+        <h3>Pa i forn</h3>
+      </article>
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1534483509719-3feaee7c30da"
+                alt="Begudes"
+        >
+        <h3>Begudes</h3>
+      </article>
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1602143407151-7111542de6e8"
+                alt="Aigua i refrescos"
+        >
+        <h3>Refrigerats</h3>
+      </article>
+
+      <article class="category-card">
+        <img
+                src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b"
+                alt="Productes d'higiene"
+        >
+        <h3>Higiene i bellesa</h3>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- PRODUCT CATALOG -->
+  <section id="products">
+
+    <div id="products-heading">
+
+      <div>
+        <p class="subtitle">EL NOSTRE CATÀLEG</p>
+        <h2>Els nostres productes</h2>
+      </div>
+
+      <p>Descobreix tot el que tenim per oferir-te.</p>
+
+    </div>
+
+    <div id="catalog">
+      <!-- JavaScript generates article elements here -->
+    </div>
+
+    <div id="pagination"></div>
+
+  </section>
+
+
+  <!-- PROMOTIONAL SECTION -->
+  <section id="local-products">
+
+    <img
+            src="https://images.unsplash.com/photo-1472396961693-142e6e269027"
+            alt="Paisatge natural de Mallorca"
+    >
+
+    <div id="local-products-content">
+
+      <p class="subtitle">PRODUCTE LOCAL</p>
+
+      <h2>El millor de la nostra terra.</h2>
+
+      <p>
+        Apostem pels productes locals i autòctons,
+        combinant-los amb les millors marques
+        internacionals.
+      </p>
+
+      <a href="#catalog" class="button">
+        Descobreix-los
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- SERVICES -->
+  <section id="services">
+
+    <h2>Els nostres serveis</h2>
+
+    <div id="services-container">
+
+      <article class="service-card">
+
+        <img
+                src="https://images.unsplash.com/photo-1542838132-92c53300491e"
+                alt="Compra de productes"
+        >
+
+        <h3>Compra online</h3>
+
+        <p>
+          Fes la teva compra online o contacta
+          amb nosaltres per WhatsApp.
+        </p>
+
+      </article>
+
+
+      <article class="service-card">
+
+        <img
+                src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea"
+                alt="Lliurament a domicili"
+        >
+
+        <h3>Enviaments a domicili</h3>
+
+        <p>
+          Reserva el dia i la franja horària
+          per rebre la teva compra.
+        </p>
+
+      </article>
+
+
+      <article class="service-card">
+
+        <img
+                src="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a"
+                alt="Vaixell al port"
+        >
+
+        <h3>Servei de iots</h3>
+
+        <p>
+          Subministrem les teves compres
+          directament al port.
+        </p>
+
+      </article>
+
+
+      <article class="service-card">
+
+        <img
+                src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1"
+                alt="Menjar preparat"
+        >
+
+        <h3>Càterings i menús</h3>
+
+        <p>
+          Menús i càterings per a esdeveniments
+          familiars i empresarials.
+        </p>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- ABOUT -->
+  <section id="about">
+
+    <div id="about-content">
+
+      <p class="subtitle">LA NOSTRA HISTÒRIA</p>
+
+      <h2>Una empresa familiar des de 1958.</h2>
+
+      <p>
+        Miquel Supermercat és un projecte empresarial
+        familiar amb arrels a la Colònia de Sant Jordi.
+      </p>
+
+      <p>
+        Al llarg dels anys hem evolucionat mantenint
+        la nostra essència: proximitat, qualitat
+        i atenció als nostres clients.
+      </p>
+
+      <a
+              href="https://miquelsupermercat.com/pages/quienes-somos"
+              class="button"
+      >
+        Coneix la nostra història
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- OPENING HOURS -->
+  <section id="schedule">
+
+    <h2>Els nostres horaris</h2>
+
+    <p>
+      Els horaris varien segons la temporada de l'any.
+    </p>
+
+    <div id="schedule-container">
+
+      <article class="schedule-card">
+
+        <h3>Novembre - Abril</h3>
+
+        <p>Dilluns - Dissabte</p>
+        <p>08:30 - 13:30 / 16:30 - 20:00</p>
+
+        <p>Diumenge: Tancat</p>
+
+      </article>
+
+
+      <article class="schedule-card">
+
+        <h3>Maig i Octubre</h3>
+
+        <p>Dilluns - Dissabte</p>
+        <p>08:30 - 20:30</p>
+
+        <p>Diumenge: 08:30 - 14:00</p>
+
+      </article>
+
+
+      <article class="schedule-card">
+
+        <h3>Juny - Setembre</h3>
+
+        <p>Dilluns - Dissabte</p>
+        <p>08:00 - 21:00</p>
+
+        <p>Diumenge: 08:30 - 14:00</p>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- CONTACT -->
+  <section id="contact">
+
+    <h2>Contacta amb nosaltres</h2>
+
+    <p>
+      Tens alguna pregunta? Estarem encantats d'ajudar-te.
+    </p>
+
+    <div id="contact-container">
+
+      <div id="contact-info">
+
+        <h3>Visita'ns</h3>
+
+        <p>Carrer Ramon i Cajal, 5</p>
+        <p>07638 Colònia de Sant Jordi</p>
+
+        <h3>Telèfon</h3>
+
+        <a href="tel:971655043">971 65 50 43</a>
+
+        <h3>WhatsApp</h3>
+
+        <a href="https://wa.me/34681153095">
+          681 153 095
+        </a>
+
+        <h3>Correu electrònic</h3>
+
+        <a href="mailto:info@miquelsupermercat.com">
+          info@miquelsupermercat.com
+        </a>
+
+      </div>
+
+
+
+
+      <form method="post" action="/contact#ContactForm" id="contact-form">
+        <input type="hidden" name="form_type" value="contact">
+        <input type="hidden" name="utf8" value="✓">
+
+        <div class="form-fields">
+          <input type="text" name="contact[Nombre]" placeholder="Nombre" required>
+
+          <input type="email" name="contact[email]" placeholder="Correo electrónico" required>
+
+          <input type="tel" name="contact[Número de teléfono]" placeholder="Teléfono">
+
+          <textarea name="contact[Comentario]" placeholder="Mensaje" rows="5" required></textarea>
+        </div>
+
+        <button type="submit">Enviar mensaje</button>
+      </form>
+
+
+
+    </div>
+
+  </section>
+
+
+  <!-- LOCATION -->
+  <section id="location">
+
+    <h2>On som?</h2>
+
+    <iframe
+            src="https://www.google.com/maps?q=Carrer+Ramon+i+Cajal+5+Colonia+de+Sant+Jordi&output=embed"
+            width="100%"
+            height="350"
+            style="border:0"
+            loading="lazy"
+            allowfullscreen
+    ></iframe>
+
+  </section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+
+  <div id="footer-content">
+
+    <div>
+      <h3>MIQUEL SUPERMERCAT</h3>
+
+      <p>
+        Una petita empresa,
+        un gran servei.
+      </p>
+
+      <p>Des de 1958.</p>
+    </div>
+
+
+    <div>
+
+      <h3>Enllaços</h3>
+
+      <a href="#home">Inici</a>
+      <a href="#categories">Categories</a>
+      <a href="#catalog">Productes</a>
+      <a href="#services">Serveis</a>
+      <a href="#about">Nosaltres</a>
+
+    </div>
+
+
+    <div>
+
+      <h3>Contacte</h3>
+
+      <p>Carrer Ramon i Cajal, 5</p>
+      <p>Colònia de Sant Jordi</p>
+
+      <a href="tel:971655043">971 65 50 43</a>
+      <a href="https://wa.me/34681153095">WhatsApp</a>
+      <a href="mailto:info@miquelsupermercat.com">
+        Correu electrònic
+      </a>
+
+    </div>
+
+
+    <div>
+
+      <h3>Horaris</h3>
+
+      <p>Dilluns - Dissabte</p>
+      <p>Horari segons temporada</p>
+      <p>Diumenge: consultar horari</p>
+
+    </div>
+
+  </div>
+
+
+  <div id="copyright">
+
+    <p>
+      © 2026 Miquel Supermercat.
+      Tots els drets reservats.
+    </p>
+
+    <a href="https://miquelsupermercat.com/">
+      Web oficial
+    </a>
+
+  </div>
+
+</footer>
+
+
+<script type="module" src="/src/CatalogLoader.js"></script>
+
+</body>
 </html>

@@ -55,6 +55,7 @@ function createProductObject(product) {
     container.append(
         image, name, brand, description, price, quantity, barcode
     );
+    container.classList.add("product-card");
 
     return container;
 }
