@@ -1,0 +1,1180 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "09cbe397a9de",
+    "name": "MiguelSuperMercat",
+    "root": "/home/superior/Escriptori/MiguelSuperMercat/MiguelSuperMercat"
+  },
+  "meta": {
+    "created_at": "2026-12-18T15:41:18.093520Z",
+    "last_updated": "2026-12-18T15:41:18.093533Z"
+  },
+  "tree": [
+    {
+      "id": "f84817b9da47",
+      "path": "miquel-images",
+      "type": "directory",
+      "format": null,
+      "size": 0
+    },
+    {
+      "id": "25d902c24283",
+      "path": "src",
+      "type": "directory",
+      "format": null,
+      "size": 0
+    },
+    {
+      "id": "4c9184f37cff",
+      "path": "public",
+      "type": "directory",
+      "format": null,
+      "size": 0
+    },
+    {
+      "id": "0e80ced3f62e",
+      "path": "vite.config.js",
+      "type": "file",
+      "format": "text/js",
+      "size": 210,
+      "hash": "445cc925847bae3b327eb1796d6b7852ed8c19647444a89c00c70948eda71425",
+      "content": "import { defineConfig } from 'vite'\n\n// https://vite.dev/config/\nexport default defineConfig({\n  devtools: {\n    // Remove this `apply` property to enable devtools for build as well\n    apply: 'serve',\n  },\n})\n"
+    },
+    {
+      "id": "57371d524df2",
+      "path": "doanloadJsonProducts.py",
+      "type": "file",
+      "format": "text/py",
+      "size": 2398,
+      "hash": "d8f3de174ce688ad3be18e2cbeaf8cf8a850c5ca53ded1ca3de32621d09daa7f",
+      "content": "\nimport json\nimport urllib.request\nimport urllib.parse\nimport time\nimport re\n\nCATEGORIES = [\n    \"milk\",\n    \"cheese\",\n    \"yogurt\",\n    \"bread\",\n    \"pasta\",\n    \"rice\",\n    \"chocolate\",\n    \"cereal\",\n    \"olive oil\",\n    \"fruit juice\",\n    \"biscuits\",\n    \"coffee\",\n    \"frozen food\",\n    \"canned food\",\n    \"snacks\"\n]\n\nPRODUCTS_PER_CATEGORY = 30\nproducts = {}\nproduct_id = 1\n\nfor category in CATEGORIES:\n    print(f\"Downloading: {category}\")\n\n    params = urllib.parse.urlencode({\n        \"search_terms\": category,\n        \"search_simple\": 1,\n        \"action\": \"process\",\n        \"json\": 1,\n        \"page_size\": PRODUCTS_PER_CATEGORY,\n        \"fields\": \"code,product_name,brands,categories,quantity,image_front_url,generic_name\"\n    })\n\n    url = f\"https://world.openfoodfacts.org/cgi/search.pl?{params}\"\n\n    request = urllib.request.Request(\n        url,\n        headers={\"User-Agent\": \"MiquelSupermercatProject/1.0\"}\n    )\n\n    try:\n        with urllib.request.urlopen(request, timeout=30) as response:\n            data = json.loads(response.read().decode(\"utf-8\"))\n\n        for item in data.get(\"products\", []):\n            name = item.get(\"product_name\")\n\n            if not name or not item.get(\"image_front_url\"):\n                continue\n\n            barcode = item.get(\"code\")\n\n            if not barcode or barcode in products:\n                continue\n\n            products[barcode] = {\n                \"id\": product_id,\n                \"name\": name,\n                \"brand\": item.get(\"brands\", \"\"),\n                \"category\": category,\n                \"price\": None,\n                \"currency\": \"EUR\",\n                \"image\": item.get(\"image_front_url\"),\n                \"description\": item.get(\"generic_name\", \"\"),\n                \"quantity\": item.get(\"quantity\", \"\"),\n                \"barcode\": barcode\n            }\n\n            product_id += 1\n\n        print(f\"  Total collected: {len(products)}\")\n        time.sleep(1)\n\n    except Exception as error:\n        print(f\"  Error downloading {category}: {error}\")\n\nresult = {\n    \"source\": \"Open Food Facts\",\n    \"price_note\": \"Prices unavailable; null means no verified price.\",\n    \"products\": list(products.values())\n}\n\nwith open(\"products.json\", \"w\", encoding=\"utf-8\") as file:\n    json.dump(result, file, ensure_ascii=False, indent=4)\n\nprint(f\"\\nFinished! Generated {len(products)} products.\")\nprint(\"Saved to products.json\")\n"
+    },
+    {
+      "id": "b9cfc7f2cdf7",
+      "path": "package.json",
+      "type": "file",
+      "format": "text/json",
+      "size": 346,
+      "hash": "fafa5b11a61f3aa1e27f0834971db7726f90c70648f73665c153ac0a0eb13135",
+      "content": "{\n  \"name\": \"elitech\",\n  \"version\": \"0.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"preview\": \"vite preview\"\n  },\n  \"devDependencies\": {\n    \"@vitejs/devtools\": \"^0.8.3\",\n    \"@vitejs/devtools-rolldown\": \"^0.8.3\",\n    \"@vitejs/devtools-vite\": \"^0.8.3\",\n    \"vite\": \"^8.4.0\"\n  }\n}\n"
+    },
+    {
+      "id": "eacf331f0ffc",
+      "path": "index.html",
+      "type": "file",
+      "format": "text/html",
+      "size": 10242,
+      "hash": "d03b9190b0cdbf3646dd8bb5f1189856d3bad18584341be1e5b0c7815c532124",
+      "content": "\n<!doctype html>\n<html lang=\"ca\">\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\n  <link rel=\"stylesheet\" href=\"./src/style.css\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\">\n\n  <title>Miquel Supermercat | Colònia de Sant Jordi</title>\n</head>\n\n<body>\n\n<div id=\"top-header\">\n  <p>Enviament gratuït a partir de 50€</p>\n  <p>Enviaments a la Colònia de Sant Jordi</p>\n  <a href=\"tel:971655043\">971 65 50 43</a>\n</div>\n\n\n<header>\n\n  <div id=\"header-content\">\n\n    <a href=\"#\" id=\"logo\">\n      MIQUEL\n      <span>SUPERMERCAT</span>\n    </a>\n\n    <div id=\"search-container\">\n      <input type=\"search\" placeholder=\"Cerca productes...\">\n      <button type=\"button\">Cercar</button>\n    </div>\n\n    <div id=\"header-actions\">\n      <a href=\"https://wa.me/34681153095\">WhatsApp</a>\n      <a href=\"tel:971655043\">Contacte</a>\n    </div>\n\n  </div>\n\n</header>\n\n\n<nav id=\"bottom-header\">\n\n  <a href=\"#home\">Inici</a>\n  <a href=\"#categories\">Categories</a>\n  <a href=\"#catalog\">Productes</a>\n  <a href=\"#services\">Serveis</a>\n  <a href=\"#about\">Nosaltres</a>\n  <a href=\"#schedule\">Horaris</a>\n  <a href=\"#contact\">Contacte</a>\n\n</nav>\n\n\n<main>\n\n  <!-- HERO -->\n  <section id=\"home\">\n\n    <div id=\"hero-content\">\n\n      <p class=\"subtitle\">DES DE 1958</p>\n\n      <h1>Una petita empresa, un gran servei.</h1>\n\n      <p>\n        Productes de qualitat, productes locals\n        i el tracte proper de sempre.\n      </p>\n\n      <a href=\"#catalog\" class=\"button\">\n        Descobreix els nostres productes\n      </a>\n\n    </div>\n\n    <img\n            src=\"https://images.unsplash.com/photo-1542838132-92c53300491e\"\n            alt=\"Fruita i verdura fresca\"\n    >\n\n  </section>\n\n\n  <!-- CATEGORIES -->\n  <section id=\"categories\">\n\n    <h2>Compra per categories</h2>\n\n    <div id=\"categories-container\">\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1542838132-92c53300491e\"\n                alt=\"Productes frescos\"\n        >\n        <h3>Frescos</h3>\n      </article>\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1580913428735-bd3c269d6a82\"\n                alt=\"Productes d'alimentació\"\n        >\n        <h3>Alimentació</h3>\n      </article>\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1608198093002-ad4e0054843e\"\n                alt=\"Pa i productes de forn\"\n        >\n        <h3>Pa i forn</h3>\n      </article>\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1534483509719-3feaee7c30da\"\n                alt=\"Begudes\"\n        >\n        <h3>Begudes</h3>\n      </article>\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1602143407151-7111542de6e8\"\n                alt=\"Aigua i refrescos\"\n        >\n        <h3>Refrigerats</h3>\n      </article>\n\n      <article class=\"category-card\">\n        <img\n                src=\"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b\"\n                alt=\"Productes d'higiene\"\n        >\n        <h3>Higiene i bellesa</h3>\n      </article>\n\n    </div>\n\n  </section>\n\n\n  <!-- PRODUCT CATALOG -->\n  <section id=\"products\">\n\n    <div id=\"products-heading\">\n\n      <div>\n        <p class=\"subtitle\">EL NOSTRE CATÀLEG</p>\n        <h2>Els nostres productes</h2>\n      </div>\n\n      <p>Descobreix tot el que tenim per oferir-te.</p>\n\n    </div>\n\n    <div id=\"catalog\">\n      <!-- JavaScript generates article elements here -->\n    </div>\n\n    <div id=\"pagination\"></div>\n\n  </section>\n\n\n  <!-- PROMOTIONAL SECTION -->\n  <section id=\"local-products\">\n\n    <img\n            src=\"https://images.unsplash.com/photo-1472396961693-142e6e269027\"\n            alt=\"Paisatge natural de Mallorca\"\n    >\n\n    <div id=\"local-products-content\">\n\n      <p class=\"subtitle\">PRODUCTE LOCAL</p>\n\n      <h2>El millor de la nostra terra.</h2>\n\n      <p>\n        Apostem pels productes locals i autòctons,\n        combinant-los amb les millors marques\n        internacionals.\n      </p>\n\n      <a href=\"#catalog\" class=\"button\">\n        Descobreix-los\n      </a>\n\n    </div>\n\n  </section>\n\n\n  <!-- SERVICES -->\n  <section id=\"services\">\n\n    <h2>Els nostres serveis</h2>\n\n    <div id=\"services-container\">\n\n      <article class=\"service-card\">\n\n        <img\n                src=\"https://images.unsplash.com/photo-1542838132-92c53300491e\"\n                alt=\"Compra de productes\"\n        >\n\n        <h3>Compra online</h3>\n\n        <p>\n          Fes la teva compra online o contacta\n          amb nosaltres per WhatsApp.\n        </p>\n\n      </article>\n\n\n      <article class=\"service-card\">\n\n        <img\n                src=\"https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea\"\n                alt=\"Lliurament a domicili\"\n        >\n\n        <h3>Enviaments a domicili</h3>\n\n        <p>\n          Reserva el dia i la franja horària\n          per rebre la teva compra.\n        </p>\n\n      </article>\n\n\n      <article class=\"service-card\">\n\n        <img\n                src=\"https://images.unsplash.com/photo-1567899378494-47b22a2ae96a\"\n                alt=\"Vaixell al port\"\n        >\n\n        <h3>Servei de iots</h3>\n\n        <p>\n          Subministrem les teves compres\n          directament al port.\n        </p>\n\n      </article>\n\n\n      <article class=\"service-card\">\n\n        <img\n                src=\"https://images.unsplash.com/photo-1555939594-58d7cb561ad1\"\n                alt=\"Menjar preparat\"\n        >\n\n        <h3>Càterings i menús</h3>\n\n        <p>\n          Menús i càterings per a esdeveniments\n          familiars i empresarials.\n        </p>\n\n      </article>\n\n    </div>\n\n  </section>\n\n\n  <!-- ABOUT -->\n  <section id=\"about\">\n\n    <div id=\"about-content\">\n\n      <p class=\"subtitle\">LA NOSTRA HISTÒRIA</p>\n\n      <h2>Una empresa familiar des de 1958.</h2>\n\n      <p>\n        Miquel Supermercat és un projecte empresarial\n        familiar amb arrels a la Colònia de Sant Jordi.\n      </p>\n\n      <p>\n        Al llarg dels anys hem evolucionat mantenint\n        la nostra essència: proximitat, qualitat\n        i atenció als nostres clients.\n      </p>\n\n      <a\n              href=\"https://miquelsupermercat.com/pages/quienes-somos\"\n              class=\"button\"\n      >\n        Coneix la nostra història\n      </a>\n\n    </div>\n\n  </section>\n\n\n  <!-- OPENING HOURS -->\n  <section id=\"schedule\">\n\n    <h2>Els nostres horaris</h2>\n\n    <p>\n      Els horaris varien segons la temporada de l'any.\n    </p>\n\n    <div id=\"schedule-container\">\n\n      <article class=\"schedule-card\">\n\n        <h3>Novembre - Abril</h3>\n\n        <p>Dilluns - Dissabte</p>\n        <p>08:30 - 13:30 / 16:30 - 20:00</p>\n\n        <p>Diumenge: Tancat</p>\n\n      </article>\n\n\n      <article class=\"schedule-card\">\n\n        <h3>Maig i Octubre</h3>\n\n        <p>Dilluns - Dissabte</p>\n        <p>08:30 - 20:30</p>\n\n        <p>Diumenge: 08:30 - 14:00</p>\n\n      </article>\n\n\n      <article class=\"schedule-card\">\n\n        <h3>Juny - Setembre</h3>\n\n        <p>Dilluns - Dissabte</p>\n        <p>08:00 - 21:00</p>\n\n        <p>Diumenge: 08:30 - 14:00</p>\n\n      </article>\n\n    </div>\n\n  </section>\n\n\n  <!-- CONTACT -->\n  <section id=\"contact\">\n\n    <h2>Contacta amb nosaltres</h2>\n\n    <p>\n      Tens alguna pregunta? Estarem encantats d'ajudar-te.\n    </p>\n\n    <div id=\"contact-container\">\n\n      <div id=\"contact-info\">\n\n        <h3>Visita'ns</h3>\n\n        <p>Carrer Ramon i Cajal, 5</p>\n        <p>07638 Colònia de Sant Jordi</p>\n\n        <h3>Telèfon</h3>\n\n        <a href=\"tel:971655043\">971 65 50 43</a>\n\n        <h3>WhatsApp</h3>\n\n        <a href=\"https://wa.me/34681153095\">\n          681 153 095\n        </a>\n\n        <h3>Correu electrònic</h3>\n\n        <a href=\"mailto:info@miquelsupermercat.com\">\n          info@miquelsupermercat.com\n        </a>\n\n      </div>\n\n\n\n\n      <form method=\"post\" action=\"/contact#ContactForm\" id=\"contact-form\">\n        <input type=\"hidden\" name=\"form_type\" value=\"contact\">\n        <input type=\"hidden\" name=\"utf8\" value=\"✓\">\n\n        <div class=\"form-fields\">\n          <input type=\"text\" name=\"contact[Nombre]\" placeholder=\"Nombre\" required>\n\n          <input type=\"email\" name=\"contact[email]\" placeholder=\"Correo electrónico\" required>\n\n          <input type=\"tel\" name=\"contact[Número de teléfono]\" placeholder=\"Teléfono\">\n\n          <textarea name=\"contact[Comentario]\" placeholder=\"Mensaje\" rows=\"5\" required></textarea>\n        </div>\n\n        <button type=\"submit\">Enviar mensaje</button>\n      </form>\n\n\n\n    </div>\n\n  </section>\n\n\n  <!-- LOCATION -->\n  <section id=\"location\">\n\n    <h2>On som?</h2>\n\n    <iframe\n            src=\"https://www.google.com/maps?q=Carrer+Ramon+i+Cajal+5+Colonia+de+Sant+Jordi&output=embed\"\n            width=\"100%\"\n            height=\"350\"\n            style=\"border:0\"\n            loading=\"lazy\"\n            allowfullscreen\n    ></iframe>\n\n  </section>\n\n</main>\n\n\n<!-- FOOTER -->\n<footer>\n\n  <div id=\"footer-content\">\n\n    <div>\n      <h3>MIQUEL SUPERMERCAT</h3>\n\n      <p>\n        Una petita empresa,\n        un gran servei.\n      </p>\n\n      <p>Des de 1958.</p>\n    </div>\n\n\n    <div>\n\n      <h3>Enllaços</h3>\n\n      <a href=\"#home\">Inici</a>\n      <a href=\"#categories\">Categories</a>\n      <a href=\"#catalog\">Productes</a>\n      <a href=\"#services\">Serveis</a>\n      <a href=\"#about\">Nosaltres</a>\n\n    </div>\n\n\n    <div>\n\n      <h3>Contacte</h3>\n\n      <p>Carrer Ramon i Cajal, 5</p>\n      <p>Colònia de Sant Jordi</p>\n\n      <a href=\"tel:971655043\">971 65 50 43</a>\n      <a href=\"https://wa.me/34681153095\">WhatsApp</a>\n      <a href=\"mailto:info@miquelsupermercat.com\">\n        Correu electrònic\n      </a>\n\n    </div>\n\n\n    <div>\n\n      <h3>Horaris</h3>\n\n      <p>Dilluns - Dissabte</p>\n      <p>Horari segons temporada</p>\n      <p>Diumenge: consultar horari</p>\n\n    </div>\n\n  </div>\n\n\n  <div id=\"copyright\">\n\n    <p>\n      © 2026 Miquel Supermercat.\n      Tots els drets reservats.\n    </p>\n\n    <a href=\"https://miquelsupermercat.com/\">\n      Web oficial\n    </a>\n\n  </div>\n\n</footer>\n\n\n<script type=\"module\" src=\"/src/CatalogLoader.js\"></script>\n\n</body>\n</html>\n"
+    },
+    {
+      "id": "1a0dadf4b6d4",
+      "path": "download-images.sh",
+      "type": "file",
+      "format": "text/sh",
+      "size": 1513,
+      "hash": "4c72f02a67333a49624691c0d6e0f4b32f233651131d53959ee1565e2e27accd",
+      "content": "#!/bin/bash\n\nBASE=\"https://miquelsupermercat.com\"\nOUTPUT=\"miquel-images\"\n\nmkdir -p \"$OUTPUT\"\nTMP=$(mktemp -d)\ntrap 'rm -rf \"$TMP\"' EXIT\n\necho \"Fetching homepage...\"\n\nif ! curl -fLsS --connect-timeout 10 --max-time 30 \\\n    \"$BASE/\" -o \"$TMP/home.html\"; then\n    echo \"ERROR: Website unreachable. No images can be downloaded.\"\n    exit 1\nfi\n\npython3 - \"$TMP/home.html\" \"$BASE\" > \"$TMP/urls.txt\" <<'PY'\nfrom html.parser import HTMLParser\nfrom urllib.parse import urljoin\nimport sys\n\nclass Parser(HTMLParser):\n    def handle_starttag(self, tag, attrs):\n        a = dict(attrs)\n        if tag == \"img\":\n            for key in (\"src\", \"data-src\", \"data-original\"):\n                if a.get(key):\n                    print(urljoin(sys.argv[2], a[key]))\n            for key in (\"srcset\", \"data-srcset\"):\n                if a.get(key):\n                    for item in a[key].split(\",\"):\n                        print(urljoin(sys.argv[2], item.strip().split()[0]))\n\np = Parser()\np.feed(open(sys.argv[1], encoding=\"utf-8\").read())\nPY\n\nsort -u \"$TMP/urls.txt\" | while IFS= read -r url; do\n    filename=$(printf '%s' \"$url\" | sha256sum | cut -c1-20)\n    extension=\"${url%%\\?*}\"\n    extension=\"${extension##*.}\"\n\n    case \"$extension\" in\n        jpg|jpeg|png|webp|gif|svg) ;;\n        *) extension=\"jpg\" ;;\n    esac\n\n    echo \"Downloading $url\"\n\n    curl -fLsS --connect-timeout 10 --max-time 30 \\\n        \"$url\" -o \"$OUTPUT/$filename.$extension\" || \\\n        echo \"Failed: $url\"\ndone\n\necho \"Finished. Files saved in $OUTPUT/\"\n"
+    },
+    {
+      "id": "61f82f2e9ff1",
+      "path": "products.json",
+      "type": "file",
+      "format": "text/json",
+      "size": 27078,
+      "hash": "7b1f1765252bb489a0ba7e36f6f63a81e4af3afb0a188ffd851e31065a82365b",
+      "content": "{\n    \"source\": \"Open Food Facts\",\n    \"price_note\": \"Prices unavailable; null means no verified price.\",\n    \"products\": [\n        {\n            \"id\": 1,\n            \"name\": \"Ghani\",\n            \"brand\": \"Jaouda\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/124/210/2187/front_fr.17.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"\",\n            \"barcode\": \"6111242102187\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Yogurt Greek Style\",\n            \"brand\": \"Pilos\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/000/002/004/7559/front_en.278.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"1 kg\",\n            \"barcode\": \"20047559\"\n        },\n        {\n            \"id\": 3,\n            \"name\": \"Dan up\",\n            \"brand\": \"Danone\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/200/4455/front_en.63.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"170 g\",\n            \"barcode\": \"6111032004455\"\n        },\n        {\n            \"id\": 4,\n            \"name\": \"Danone-Peche\",\n            \"brand\": \"Danone\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/201/0333/front_en.6.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"110g\",\n            \"barcode\": \"6111032010333\"\n        },\n        {\n            \"id\": 5,\n            \"name\": \"Dessert gourmand choco\",\n            \"brand\": \"Jaouda\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/124/210/2552/front_en.47.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"80g\",\n            \"barcode\": \"6111242102552\"\n        },\n        {\n            \"id\": 6,\n            \"name\": \"Activia ananas fraise\",\n            \"brand\": \"Danone, سنطرال دانون\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/200/9443/front_en.4.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"240 g\",\n            \"barcode\": \"6111032009443\"\n        },\n        {\n            \"id\": 7,\n            \"name\": \"ديليسيوس بيرلي\",\n            \"brand\": \"COPAG\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/126/696/2576/front_en.53.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"90g\",\n            \"barcode\": \"6111266962576\"\n        },\n        {\n            \"id\": 8,\n            \"name\": \"Yogurt Bnine BANANA\",\n            \"brand\": \"Jaouda\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/124/210/2941/front_en.47.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"110 g\",\n            \"barcode\": \"6111242102941\"\n        },\n        {\n            \"id\": 9,\n            \"name\": \"Griego Ligero Natural\",\n            \"brand\": \"MERCADONA\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/848/000/021/3587/front_es.144.400.jpg\",\n            \"description\": \"Yogur natural al estilo griego\",\n            \"quantity\": \"1 kg\",\n            \"barcode\": \"8480000213587\"\n        },\n        {\n            \"id\": 10,\n            \"name\": \"Greek Style Natural Light 2% fat\",\n            \"brand\": \"Milbona\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/000/002/041/6690/front_en.230.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"1000 g\",\n            \"barcode\": \"20416690\"\n        },\n        {\n            \"id\": 11,\n            \"name\": \"Creamy Greek Style Natural Yogurt\",\n            \"brand\": \"Milbona\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/405/648/914/8739/front_en.84.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"1kg\",\n            \"barcode\": \"4056489148739\"\n        },\n        {\n            \"id\": 12,\n            \"name\": \"LADID\",\n            \"brand\": \"Jaouda\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/124/210/5676/front_en.35.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"\",\n            \"barcode\": \"6111242105676\"\n        },\n        {\n            \"id\": 13,\n            \"name\": \"Yogur natural al estilo griego\",\n            \"brand\": \"MERCADONA\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/848/000/020/5599/front_es.25.400.jpg\",\n            \"description\": \"Yogur\",\n            \"quantity\": \"750 g (6x125g)\",\n            \"barcode\": \"8480000205599\"\n        },\n        {\n            \"id\": 14,\n            \"name\": \"Alpro Fermentiertes Kokosnussprodukt, Natur, Absolutely 350g\",\n            \"brand\": \"Danone Belux nv\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/541/118/813/1380/front_en.178.400.jpg\",\n            \"description\": \"Fermentiertes Kokosnussprodukt.\",\n            \"quantity\": \"0.35 kg\",\n            \"barcode\": \"5411188131380\"\n        },\n        {\n            \"id\": 15,\n            \"name\": \"alpro sabor natural con coco\",\n            \"brand\": \"Danone Belux nv\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/541/118/813/9126/front_en.76.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"400 g\",\n            \"barcode\": \"5411188139126\"\n        },\n        {\n            \"id\": 16,\n            \"name\": \"Yogur estilo griego natural\",\n            \"brand\": \"MERCADONA\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/848/000/020/5124/front_es.89.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"1 kg\",\n            \"barcode\": \"8480000205124\"\n        },\n        {\n            \"id\": 17,\n            \"name\": \"Greek Style Plain\",\n            \"brand\": \"alpro\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/541/118/812/1213/front_en.212.400.jpg\",\n            \"description\": \"Fermented soya product with added calcium and vitamins\",\n            \"quantity\": \"400g\",\n            \"barcode\": \"5411188121213\"\n        },\n        {\n            \"id\": 18,\n            \"name\": \"Total 0% fat\",\n            \"brand\": \"Fage\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/520/105/401/7418/front_en.74.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"450 g\",\n            \"barcode\": \"5201054017418\"\n        },\n        {\n            \"id\": 19,\n            \"name\": \"Natural Thick And Creamy\",\n            \"brand\": \"The Coconut Collab\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/068/056/985/4124/front_en.117.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"350 g\",\n            \"barcode\": \"0680569854124\"\n        },\n        {\n            \"id\": 20,\n            \"name\": \"Activia\",\n            \"brand\": \"Danone\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/200/9436/front_fr.3.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"240g\",\n            \"barcode\": \"6111032009436\"\n        },\n        {\n            \"id\": 21,\n            \"name\": \"Nature\",\n            \"brand\": \"Soummam\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/613/076/000/0102/front_en.83.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"100 g\",\n            \"barcode\": \"6130760000102\"\n        },\n        {\n            \"id\": 22,\n            \"name\": \"Kefir Fermented Natural Yogurt with Live Kefir Cultures\",\n            \"brand\": \"Yeo Valley Organic\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/503/658/925/2450/front_en.69.400.jpg\",\n            \"description\": \"Fermented Natural Yogurt with Live Kefir Cultures\",\n            \"quantity\": \"350g\",\n            \"barcode\": \"5036589252450\"\n        },\n        {\n            \"id\": 23,\n            \"name\": \"Greek 0% Fat Authentic Greek Yogurt\",\n            \"brand\": \"Brooklea\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/408/860/006/0941/front_en.122.400.jpg\",\n            \"description\": \"Natural fat free Greek strained yogurt\",\n            \"quantity\": \"500g\",\n            \"barcode\": \"4088600060941\"\n        },\n        {\n            \"id\": 24,\n            \"name\": \"Jnane\",\n            \"brand\": \"Chergui\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/112/600/1698/front_en.19.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"110g\",\n            \"barcode\": \"6111126001698\"\n        },\n        {\n            \"id\": 25,\n            \"name\": \"Total 5% Fat Greek Yogurt\",\n            \"brand\": \"Fage\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/520/105/401/7432/front_en.6.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"450 g\",\n            \"barcode\": \"5201054017432\"\n        },\n        {\n            \"id\": 26,\n            \"name\": \"Yogur natural\",\n            \"brand\": \"MERCADONA\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/848/000/022/3135/front_es.52.400.jpg\",\n            \"description\": \"Yogur natural de leche entera\",\n            \"quantity\": \"750 g (6 x 125 g)\",\n            \"barcode\": \"8480000223135\"\n        },\n        {\n            \"id\": 27,\n            \"name\": \"À la Grecque Greek Style Nature-Natural\",\n            \"brand\": \"Sojade\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/327/322/018/2574/front_en.85.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"400 g\",\n            \"barcode\": \"3273220182574\"\n        },\n        {\n            \"id\": 28,\n            \"name\": \"Ghilal Panaché\",\n            \"brand\": \"Jaouda Copag\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/124/210/5287/front_ar.32.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"440 g\",\n            \"barcode\": \"6111242105287\"\n        },\n        {\n            \"id\": 29,\n            \"name\": \"Skyr Natural Fat Free Icelandic Style Yogurt\",\n            \"brand\": \"Arla\",\n            \"category\": \"yogurt\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/401/624/103/0573/front_en.47.400.jpg\",\n            \"description\": \"Strained Yoghurt\",\n            \"quantity\": \"450 g\",\n            \"barcode\": \"4016241030573\"\n        },\n        {\n            \"id\": 30,\n            \"name\": \"Prince\",\n            \"brand\": \"LU, Prince\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/762/221/044/9283/front_en.605.400.jpg\",\n            \"description\": \"BISCUITS FOURRÉS (35%) PARFUM CHOCOLAT\",\n            \"quantity\": \"300 g ℮\",\n            \"barcode\": \"7622210449283\"\n        },\n        {\n            \"id\": 31,\n            \"name\": \"Extra fine dark chocolate\",\n            \"brand\": \"Lindt\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/304/692/002/9759/front_en.544.400.jpg\",\n            \"description\": \"Extra fine dark chocolate 90% cocoa\",\n            \"quantity\": \"100g\",\n            \"barcode\": \"3046920029759\"\n        },\n        {\n            \"id\": 32,\n            \"name\": \"Tartines craquantes au sarrasin imp\",\n            \"brand\": \"Ekibio, Le Pain des Fleurs\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/000/000/617/5700/front_fr.90.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"160 g\",\n            \"barcode\": \"06175700\"\n        },\n        {\n            \"id\": 33,\n            \"name\": \"Sésame\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/317/568/001/1480/front_fr.325.400.jpg\",\n            \"description\": \"Biscuits au sésame\",\n            \"quantity\": \"230 g\",\n            \"barcode\": \"3175680011480\"\n        },\n        {\n            \"id\": 34,\n            \"name\": \"Noir Intense\",\n            \"brand\": \"Lindt\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/304/692/002/2651/front_en.159.400.jpg\",\n            \"description\": \"Chocolat noir extra-fin traditionnel\",\n            \"quantity\": \"100 g\",\n            \"barcode\": \"3046920022651\"\n        },\n        {\n            \"id\": 35,\n            \"name\": \"Excellence 85% cacao\",\n            \"brand\": \"Lindt\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/304/692/002/2606/front_en.102.400.jpg\",\n            \"description\": \"Chocolat noir extra fin, traditionnel\",\n            \"quantity\": \"100g\",\n            \"barcode\": \"3046920022606\"\n        },\n        {\n            \"id\": 36,\n            \"name\": \"Tonik\",\n            \"brand\": \"Tonik\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/100/5064/front_fr.56.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"23 g\",\n            \"barcode\": \"6111031005064\"\n        },\n        {\n            \"id\": 37,\n            \"name\": \"Fourrés Chocolat Noir\",\n            \"brand\": \"Bjorg\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/322/982/010/0234/front_fr.246.400.jpg\",\n            \"description\": \"goûters fourrés au chocolat noir\",\n            \"quantity\": \"225 g\",\n            \"barcode\": \"3229820100234\"\n        },\n        {\n            \"id\": 38,\n            \"name\": \"Brioche Tranchée Bio 400g\",\n            \"brand\": \"La Boulangère, La Boulangère\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/328/423/000/6408/front_en.160.400.jpg\",\n            \"description\": \"Brioche tranchée issue de l'agriculture biologique\",\n            \"quantity\": \"400 g\",\n            \"barcode\": \"3284230006408\"\n        },\n        {\n            \"id\": 39,\n            \"name\": \"AUTHENTIQUE\",\n            \"brand\": \"wasa, Barilla Sverige AB\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/730/040/048/1595/front_fr.271.400.jpg\",\n            \"description\": \"Pain croustillant a la farine de seigle\",\n            \"quantity\": \"275 g\",\n            \"barcode\": \"7300400481595\"\n        },\n        {\n            \"id\": 40,\n            \"name\": \"Fibres\",\n            \"brand\": \"wasa, Barilla Sverige AB\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/730/040/048/1588/front_en.269.400.jpg\",\n            \"description\": \"Pain croustillant à la farine complète de seigle, avoine et sésame.\",\n            \"quantity\": \"230 g\",\n            \"barcode\": \"7300400481588\"\n        },\n        {\n            \"id\": 41,\n            \"name\": \"Pomme Noisette\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/317/568/185/1849/front_fr.267.400.jpg\",\n            \"description\": \"Biscuits aux pommes et aux noisettes, très pauvres en sel, riches en vitamines B1, B2, B9 et E et source de vitamines PP et B6\",\n            \"quantity\": \"230 g\",\n            \"barcode\": \"3175681851849\"\n        },\n        {\n            \"id\": 42,\n            \"name\": \"figues et son\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/325/149/033/2080/front_fr.180.400.jpg\",\n            \"description\": \"Biscuits au son de blé et la figue, riches en fibres, magnesium et phosphore, source de fer, et tres pauvres en sodium.\",\n            \"quantity\": \"210 g\",\n            \"barcode\": \"3251490332080\"\n        },\n        {\n            \"id\": 43,\n            \"name\": \"gullon fibre zero sugar free\",\n            \"brand\": \"GALLETAS GULLON S.A.\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/841/037/600/9392/front_en.104.400.jpg\",\n            \"description\": \"Sugar Free Biscuit with Fibre and with Sweetener\",\n            \"quantity\": \"170 g\",\n            \"barcode\": \"8410376009392\"\n        },\n        {\n            \"id\": 44,\n            \"name\": \"CRISTALINE Eau De Source 0.5L\",\n            \"brand\": \"Cristaline\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/326/884/000/1008/front_fr.422.400.jpg\",\n            \"description\": \"Eau de source\",\n            \"quantity\": \"500 ml\",\n            \"barcode\": \"3268840001008\"\n        },\n        {\n            \"id\": 45,\n            \"name\": \"Biscuit raisins\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/317/568/185/1856/front_fr.210.400.jpg\",\n            \"description\": \"Biscuits aux raisins, riches en magnésium, vitamines D et E,  source de  vitamines B1 , B6, B9.\",\n            \"quantity\": \"270 g\",\n            \"barcode\": \"3175681851856\"\n        },\n        {\n            \"id\": 46,\n            \"name\": \"Henry’s\",\n            \"brand\": \"Henry's\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/336/260/001/1044/front_fr.50.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"42g\",\n            \"barcode\": \"3362600011044\"\n        },\n        {\n            \"id\": 47,\n            \"name\": \"Tuc Original\",\n            \"brand\": \"Mondelēz\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/541/004/100/1204/front_en.520.400.jpg\",\n            \"description\": \"Crackers\",\n            \"quantity\": \"100 gram\",\n            \"barcode\": \"5410041001204\"\n        },\n        {\n            \"id\": 48,\n            \"name\": \"Шоколад 85% какаова маса\",\n            \"brand\": \"J.D: Gross\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/000/002/099/5553/front_en.380.400.jpg\",\n            \"description\": \"Dark chocolate\",\n            \"quantity\": \"125 g\",\n            \"barcode\": \"20995553\"\n        },\n        {\n            \"id\": 49,\n            \"name\": \"Avoine chocolat\",\n            \"brand\": \"Bjorg\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/322/982/079/4525/front_fr.142.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"130 g\",\n            \"barcode\": \"3229820794525\"\n        },\n        {\n            \"id\": 50,\n            \"name\": \"Pains au lait\",\n            \"brand\": \"Pasquier\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/325/654/000/0698/front_fr.201.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"x10 (350g)\",\n            \"barcode\": \"3256540000698\"\n        },\n        {\n            \"id\": 51,\n            \"name\": \"La gâche tranchée\",\n            \"brand\": \"La Fournée Dorée\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/358/722/000/2252/front_fr.260.400.jpg\",\n            \"description\": \"recategorisation du product_id 638259 | excatego:115 | exns:D/18\",\n            \"quantity\": \"500 g\",\n            \"barcode\": \"3587220002252\"\n        },\n        {\n            \"id\": 52,\n            \"name\": \"Biscuits NUTELLA Biscuits Noisettes et Cacao x22 - 304g\",\n            \"brand\": \"Ferrero Technical Services Srl, Nutella biscuits\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/800/050/031/0427/front_fr.593.400.jpg\",\n            \"description\": \"Biscuit fourré à la pâte à tartiner aux noisettes et au cacao Nutella®\",\n            \"quantity\": \"304 g\",\n            \"barcode\": \"8000500310427\"\n        },\n        {\n            \"id\": 53,\n            \"name\": \"8 Pains au lait frais Bio 280g\",\n            \"brand\": \"La Boulangère Bio, La Boulangère\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/328/423/001/1884/front_fr.161.400.jpg\",\n            \"description\": \"8 pains au lait frais pasteurise issus de l'agriculture biologique\",\n            \"quantity\": \"280 g\",\n            \"barcode\": \"3284230011884\"\n        },\n        {\n            \"id\": 54,\n            \"name\": \"Biscuits pavot citron\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/317/568/106/6632/front_fr.169.400.jpg\",\n            \"description\": \"Biscuits au pavot (5%) et au citron (0,9%), riches en magnésium et en vitamine B9, source de calcium et de vitamines B6, D et E.  l'expert diététique\",\n            \"quantity\": \"200 g\",\n            \"barcode\": \"3175681066632\"\n        },\n        {\n            \"id\": 55,\n            \"name\": \"Merendina Classique\",\n            \"brand\": \"Bimo\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/611/103/100/5439/front_ar.18.400.jpg\",\n            \"description\": \"\",\n            \"quantity\": \"36 g\",\n            \"barcode\": \"6111031005439\"\n        },\n        {\n            \"id\": 56,\n            \"name\": \"Excellence Noir Subtil Doux 70% Cacao\",\n            \"brand\": \"Lindt\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/304/692/002/9780/front_en.328.400.jpg\",\n            \"description\": \"Chocolat noir 70%\",\n            \"quantity\": \"100 g\",\n            \"barcode\": \"3046920029780\"\n        },\n        {\n            \"id\": 57,\n            \"name\": \"Cracotte Céréales Complètes\",\n            \"brand\": \"LU\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/304/109/006/3206/front_fr.156.400.jpg\",\n            \"description\": \"Tartines craquantes aux céréales complètes\",\n            \"quantity\": \"250 g\",\n            \"barcode\": \"3041090063206\"\n        },\n        {\n            \"id\": 58,\n            \"name\": \"Biscuits Soja Figue\",\n            \"brand\": \"Gerblé\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/317/568/185/1863/front_fr.152.400.jpg\",\n            \"description\": \"Biscuits au soja et à la figue, riches en magnésium, vitamines E, B1 et B9, et source de calcium, fer, vitamines B5, B6 et PP.\",\n            \"quantity\": \"270 g\",\n            \"barcode\": \"3175681851863\"\n        },\n        {\n            \"id\": 59,\n            \"name\": \"wasa\",\n            \"brand\": \"wasa\",\n            \"category\": \"snacks\",\n            \"price\": null,\n            \"currency\": \"EUR\",\n            \"image\": \"https://images.openfoodfacts.org/images/products/730/040/048/1571/front_fr.1746.400.jpg\",\n            \"description\": \"Pain croustillant a la farine complète de seigle\",\n            \"quantity\": \"270 g\",\n            \"barcode\": \"7300400481571\"\n        }\n    ]\n}"
+    },
+    {
+      "id": "9879d6db96fd",
+      "path": "LICENSE",
+      "type": "file",
+      "format": "application/octet-stream",
+      "size": 1064,
+      "hash": "5a76d99900c16f34bdd265092dc0b93b2b53751bc40f80cabcce775982db0442"
+    },
+    {
+      "id": "04c6e90faac2",
+      "path": "README.md",
+      "type": "file",
+      "format": "text/md",
+      "size": 1657,
+      "hash": "93c5e1031b6312282e3faf1566f682947a83a3d607a518cab0b8ba320685b734",
+      "content": "\n# Miquel Supermercat\n\n## Informació del negoci\n\n**Nom:** Miquel Supermercat  \n**Adreça:** Carrer Ramon i Cajal, 5, 07638 Colònia de Sant Jordi, Illes Balears, Espanya.  \n**Telèfon:** 971 65 50 43  \n**WhatsApp:** 681 153 095  \n**Correu electrònic:** info@miquelsupermercat.com  \n**Pàgina web:** https://miquelsupermercat.com/\n\n## Sobre el negoci\n\nMiquel Supermercat és un negoci familiar fundat l'any 1958, situat a la Colònia de Sant Jordi, Mallorca.\n\nOfereix productes d'alimentació, productes frescos, begudes, productes de neteja i productes locals de Mallorca.\n\nTambé ofereix serveis com:\n- Compra en línia.\n- Enviaments a domicili.\n- Aprovisionament per a iots.\n- Càterings i menús.\n\n## Horaris\n\n- **Novembre - Abril:** Dilluns a dissabte, 08:30–13:30 i 16:30–20:00.\n- **Maig i Octubre:** Dilluns a dissabte, 08:30–20:30. Diumenge, 08:30–14:00.\n- **Juny - Setembre:** Dilluns a dissabte, 08:00–21:00. Diumenge, 08:30–14:00.\n\n*Horaris pendents de confirmar amb el negoci.*\n\n## Enllaços\n\n- [Google Maps](https://www.google.com/maps/search/?api=1&query=Carrer+Ramon+i+Cajal+5+Colonia+de+Sant+Jordi)\n- [Pàgina web oficial](https://miquelsupermercat.com/)\n\n## Requisits funcionals\n\n- L'usuari pot consultar la ubicació del negoci mitjançant un mapa.\n- L'usuari pot contactar amb el negoci mitjançant un formulari.\n- L'usuari pot consultar els serveis disponibles.\n- L'usuari pot consultar el catàleg de productes.\n- L'usuari pot consultar els horaris comercials.\n\n## Requisits no funcionals\n\n- R01. La pàgina no utilitza frameworks CSS.\n- R02. La pàgina web és responsive.\n- R03. La pàgina inclou contingut multimèdia.\n\n"
+    },
+    {
+      "id": "32607347f812",
+      "path": "package-lock.json",
+      "type": "file",
+      "format": "text/json",
+      "size": 54038,
+      "hash": "fe6c37a87d5b644f27b83a0bb516574c91ecf75572fca334ed9d6454999b468c",
+      "content": "{\n  \"name\": \"elitech\",\n  \"version\": \"0.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"elitech\",\n      \"version\": \"0.0.0\",\n      \"devDependencies\": {\n        \"@vitejs/devtools\": \"^0.8.3\",\n        \"@vitejs/devtools-rolldown\": \"^0.8.3\",\n        \"@vitejs/devtools-vite\": \"^0.8.3\",\n        \"vite\": \"^8.4.0\"\n      }\n    },\n    \"node_modules/@devframes/agentic\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/agentic/-/agentic-1.4.0.tgz\",\n      \"integrity\": \"sha512-SSjopXcQ4kXc1uKntx1kG4bHCMCc5FUnkdovm6/3ukDLFe6eI8MQhw9ZB3/+h/fyUs69t0rMxfQ/G4LJO9NY8Q==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@modelcontextprotocol/client\": \"^2.4.0\",\n        \"@modelcontextprotocol/server\": \"^2.4.0\",\n        \"h3\": \"^2.0.8\",\n        \"pathe\": \"^2.0.3\"\n      },\n      \"peerDependencies\": {\n        \"devframe\": \"1.4.0\"\n      }\n    },\n    \"node_modules/@devframes/hub\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/hub/-/hub-1.4.0.tgz\",\n      \"integrity\": \"sha512-x+LzhU8US8mV+XOjinMJa/97iGZ2tqOm6iJ0MTOZ+iQ2XR0ZG0LhbeNWPQlpp0IwuTEw9RR+G0lmAtRh3SlzBA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"destr\": \"^2.0.5\",\n        \"h3\": \"^2.0.8\",\n        \"pathe\": \"^2.0.3\",\n        \"tinyexec\": \"^1.3.1\",\n        \"zigpty\": \"^0.2.1\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/agentic\": \"1.4.0\",\n        \"devframe\": \"1.4.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/agentic\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/hub-ui\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/hub-ui/-/hub-ui-1.4.0.tgz\",\n      \"integrity\": \"sha512-e63Ou7We3dl2RRA0dmkzQsapSbOynDNagf554ciBwCksACZv7qUPAFYAdqGeAWLI9eTTZxdM4/f8ZjmNDNy/8g==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"peerDependencies\": {\n        \"@devframes/hub\": \"1.4.0\",\n        \"@devframes/json-render\": \"1.4.0\",\n        \"devframe\": \"1.4.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/json-render\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/json-render\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/json-render/-/json-render-1.4.0.tgz\",\n      \"integrity\": \"sha512-gEYo/KIf+FyC9OlEAGw1bHu2yQhGE/qhlhyEnruvQmsnb1CcfRv/ODXH2V5Ly01oiclziFAWXG3HT23eqa1+nw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@json-render/core\": \"^0.23.1\",\n        \"zod\": \"^4.6.7\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/hub\": \"1.4.0\",\n        \"devframe\": \"1.4.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/hub\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/json-render-ui\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/json-render-ui/-/json-render-ui-1.4.0.tgz\",\n      \"integrity\": \"sha512-ijgHsGA6LJosx3Je0B/CE4/PAOWV6SPlxeIc4Y/3D1oGD1QS87I2oVaiDvHE0Bf3oszW2G3YIx9yN+u0MyaIsw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"peerDependencies\": {\n        \"@devframes/hub\": \"1.4.0\",\n        \"devframe\": \"1.4.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/hub\": {\n          \"optional\": true\n        },\n        \"devframe\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/plugin-inspect\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/plugin-inspect/-/plugin-inspect-1.4.0.tgz\",\n      \"integrity\": \"sha512-w6imdFrmFObJ94QdM3GrlX66kTxj1ZE4XMHex8ukA+NSFoE1As4MZw+vbcSgZq2SXbxin7p3i+xG33kJqBDFsA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"cac\": \"^7.1.0\"\n      },\n      \"bin\": {\n        \"devframe-inspect\": \"bin.mjs\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/plugin-inspect--assets\": \"1.4.0\",\n        \"devframe\": \"1.4.0\",\n        \"vite\": \"^7.0.0 || ^8.0.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/plugin-inspect--assets\": {\n          \"optional\": true\n        },\n        \"vite\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/plugin-messages\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/plugin-messages/-/plugin-messages-1.4.0.tgz\",\n      \"integrity\": \"sha512-8cdGfrRQxvPE6W0IS05uUmxski7Zy7V7H0f5JybqDzdQ1B7nIyRTn+wn2VCvnRK+yOg8zp09a+iRi35rwBjKfw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@devframes/service-open\": \"1.4.0\",\n        \"cac\": \"^7.1.0\"\n      },\n      \"bin\": {\n        \"devframe-messages\": \"bin.mjs\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/hub\": \"1.4.0\",\n        \"@devframes/plugin-messages--assets\": \"1.4.0\",\n        \"devframe\": \"1.4.0\",\n        \"vite\": \"^7.0.0 || ^8.0.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/plugin-messages--assets\": {\n          \"optional\": true\n        },\n        \"vite\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/plugin-terminals\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/plugin-terminals/-/plugin-terminals-1.4.0.tgz\",\n      \"integrity\": \"sha512-DowfWvDCMYsIt7NUZrdutPM+lBi/cofBt9HaW7psqGhSo2220kDRCTMrgj44LBRV8Cvsxw3UD7WKGL419sBYwg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@devframes/vite\": \"1.4.0\",\n        \"cac\": \"^7.1.0\",\n        \"zigpty\": \"^0.2.1\"\n      },\n      \"bin\": {\n        \"devframe-terminals\": \"bin.mjs\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/plugin-terminals--assets\": \"1.4.0\",\n        \"devframe\": \"1.4.0\",\n        \"vite\": \"^8.0.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/plugin-terminals--assets\": {\n          \"optional\": true\n        },\n        \"vite\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@devframes/service-open\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/service-open/-/service-open-1.4.0.tgz\",\n      \"integrity\": \"sha512-i9NRR1O2vItRRjZC82sUZ0tL02lbEzPbvePnrqCg9vKTymP436Cvm4SlOI49Csjuf3A9ihDYAXQU5DNuvwy+nw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"pathe\": \"^2.0.3\"\n      },\n      \"peerDependencies\": {\n        \"devframe\": \"1.4.0\"\n      }\n    },\n    \"node_modules/@devframes/vite\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@devframes/vite/-/vite-1.4.0.tgz\",\n      \"integrity\": \"sha512-oaBTMS9ULyCWHp8m+hobI4CVD36fnPzrBUOdqORwZuM/VLjdetCiu6kamIgF5hhgoL632WGmYA77emTd/pxA/A==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"pathe\": \"^2.0.3\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/hub\": \"1.4.0\",\n        \"@devframes/hub-ui\": \"1.4.0\",\n        \"devframe\": \"1.4.0\",\n        \"vite\": \"^7.0.0 || ^8.0.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/hub\": {\n          \"optional\": true\n        },\n        \"@devframes/hub-ui\": {\n          \"optional\": true\n        },\n        \"vite\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@json-render/core\": {\n      \"version\": \"0.23.2\",\n      \"resolved\": \"https://registry.npmjs.org/@json-render/core/-/core-0.23.2.tgz\",\n      \"integrity\": \"sha512-2BRXjS2uWLLmlPnlw9kvtCYJFSmnYqBhUyqf6dx7MheKhedGoz80rf4s0XTdGDVue2MLwnFqpcamcEnHi1HLeQ==\",\n      \"dev\": true,\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"zod\": \"^4.3.6\"\n      },\n      \"peerDependencies\": {\n        \"zod\": \"^4.0.0\"\n      }\n    },\n    \"node_modules/@modelcontextprotocol/client\": {\n      \"version\": \"2.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@modelcontextprotocol/client/-/client-2.4.0.tgz\",\n      \"integrity\": \"sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww==\",\n      \"dev\": true,\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"@modelcontextprotocol/core\": \"2.4.0\",\n        \"cross-spawn\": \"^7.0.5\",\n        \"eventsource\": \"^3.0.2\",\n        \"eventsource-parser\": \"^3.0.8\",\n        \"jose\": \"^6.1.3\",\n        \"pkce-challenge\": \"^5.0.0\",\n        \"zod\": \"^4.2.0\"\n      },\n      \"engines\": {\n        \"node\": \">=20\"\n      }\n    },\n    \"node_modules/@modelcontextprotocol/core\": {\n      \"version\": \"2.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@modelcontextprotocol/core/-/core-2.4.0.tgz\",\n      \"integrity\": \"sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==\",\n      \"dev\": true,\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"zod\": \"^4.2.0\"\n      },\n      \"engines\": {\n        \"node\": \">=20\"\n      }\n    },\n    \"node_modules/@modelcontextprotocol/server\": {\n      \"version\": \"2.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/@modelcontextprotocol/server/-/server-2.4.0.tgz\",\n      \"integrity\": \"sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==\",\n      \"dev\": true,\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"@modelcontextprotocol/core\": \"2.4.0\",\n        \"zod\": \"^4.2.0\"\n      },\n      \"engines\": {\n        \"node\": \">=20\"\n      }\n    },\n    \"node_modules/@oxc-project/types\": {\n      \"version\": \"0.160.0\",\n      \"resolved\": \"https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz\",\n      \"integrity\": \"sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/oxc-project\"\n      }\n    },\n    \"node_modules/@rolldown/binding-android-arm-eabi\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz\",\n      \"integrity\": \"sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==\",\n      \"cpu\": [\n        \"arm\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"android\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-android-arm64\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.3.4.tgz\",\n      \"integrity\": \"sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"android\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-darwin-arm64\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.3.4.tgz\",\n      \"integrity\": \"sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"darwin\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-darwin-x64\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.3.4.tgz\",\n      \"integrity\": \"sha512-zNPJVVPUaDEj+L0lImoK3rFv2b+Z5gNijI6DWu/fcD3/1TfmRXKb9ZyxbSN+2AhlctqjbNzUvCsMa+EBhnEM4Q==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"darwin\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-freebsd-x64\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.3.4.tgz\",\n      \"integrity\": \"sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"freebsd\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-arm-gnueabihf\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.3.4.tgz\",\n      \"integrity\": \"sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==\",\n      \"cpu\": [\n        \"arm\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-arm64-gnu\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.3.4.tgz\",\n      \"integrity\": \"sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-arm64-musl\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.3.4.tgz\",\n      \"integrity\": \"sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"musl\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-ppc64-gnu\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.3.4.tgz\",\n      \"integrity\": \"sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==\",\n      \"cpu\": [\n        \"ppc64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-s390x-gnu\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.3.4.tgz\",\n      \"integrity\": \"sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==\",\n      \"cpu\": [\n        \"s390x\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-x64-gnu\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.3.4.tgz\",\n      \"integrity\": \"sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-linux-x64-musl\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.3.4.tgz\",\n      \"integrity\": \"sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"musl\"\n      ],\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-openharmony-arm64\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.3.4.tgz\",\n      \"integrity\": \"sha512-TlD0FSZaC7o2B4NCe9V5N11ugTnhzTM9ksj4sgRLvrKosDzjEkvlsTX3ehkw4ZlPv8AADimZZTvJGEa16pfXug==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"openharmony\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-wasm32-wasi\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.3.4.tgz\",\n      \"integrity\": \"sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==\",\n      \"cpu\": [\n        \"wasm32\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"dependencies\": {\n        \"@oxc-project/types\": \"0.160.0\"\n      },\n      \"engines\": {\n        \"node\": \"^20.19.0 || ^22.13.0 || >=23.5.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-win32-arm64-msvc\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.3.4.tgz\",\n      \"integrity\": \"sha512-8adGMrNtrdzi2WD1ozhYapER59gD8Q/DV6SCKJlyG2HqULPdeQUBvMa33lTsiEYwIqTZUaIU2MmvPp5f1wbtXA==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"win32\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/binding-win32-x64-msvc\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.3.4.tgz\",\n      \"integrity\": \"sha512-rIMjtESdXJCIoOiUTroQ1Y1rjVDZkuUVRUxs3APX2vNv175D7TDWvzdELiIhzGq9cUNUFat+co+PTmPHPqSREg==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"win32\"\n      ],\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      }\n    },\n    \"node_modules/@rolldown/debug\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/debug/-/debug-1.3.4.tgz\",\n      \"integrity\": \"sha512-rauA5YZA3BCNokus7YkomBMDZM06l5P8U5yzyID2FJwS3G8LUcI3n/s+xbAPiLjjszvCSKiP7H0e8W9AqqlEZA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/@rolldown/pluginutils\": {\n      \"version\": \"1.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz\",\n      \"integrity\": \"sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/@vitejs/devtools\": {\n      \"version\": \"0.8.3\",\n      \"resolved\": \"https://registry.npmjs.org/@vitejs/devtools/-/devtools-0.8.3.tgz\",\n      \"integrity\": \"sha512-/4RLSrRe/2JK20ai+RgKP74S43xOoFT7voiSTVidW2DEJ34+ZXtWTxsm7trR50rKrMRYbtCxEQb4Oym7OKBUrg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@devframes/agentic\": \"^1.3.5\",\n        \"@devframes/hub\": \"^1.3.5\",\n        \"@devframes/hub-ui\": \"^1.3.5\",\n        \"@devframes/json-render\": \"^1.3.5\",\n        \"@devframes/json-render-ui\": \"^1.3.5\",\n        \"@devframes/plugin-inspect\": \"^1.3.5\",\n        \"@devframes/plugin-messages\": \"^1.3.5\",\n        \"@devframes/plugin-terminals\": \"^1.3.5\",\n        \"@vitejs/devtools-kit\": \"0.8.3\",\n        \"cac\": \"^7.1.0\",\n        \"devframe\": \"^1.3.5\",\n        \"h3\": \"^2.0.8\",\n        \"local-pkg\": \"^2.0.0\",\n        \"nostics\": \"^1.3.0\",\n        \"obug\": \"^3.0.0\",\n        \"pathe\": \"^2.0.3\"\n      },\n      \"bin\": {\n        \"vite-devtools\": \"bin.js\"\n      },\n      \"peerDependencies\": {\n        \"@vitejs/devtools-oxc\": \"^0.8.3\",\n        \"@vitejs/devtools-rolldown\": \"^0.8.3\",\n        \"@vitejs/devtools-vite\": \"^0.8.3\",\n        \"@vitejs/devtools-vitest\": \"^0.8.3\",\n        \"vite\": \"*\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@vitejs/devtools-oxc\": {\n          \"optional\": true\n        },\n        \"@vitejs/devtools-rolldown\": {\n          \"optional\": true\n        },\n        \"@vitejs/devtools-vite\": {\n          \"optional\": true\n        },\n        \"@vitejs/devtools-vitest\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/@vitejs/devtools-kit\": {\n      \"version\": \"0.8.3\",\n      \"resolved\": \"https://registry.npmjs.org/@vitejs/devtools-kit/-/devtools-kit-0.8.3.tgz\",\n      \"integrity\": \"sha512-CDmcjJg3vPnXCka0s7KC9EYRD3/pFu011Bi1tGv0YRPAXHnjyfabukumZFVUcIs+U/ei9O5EpqDvxr6Jatybzg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@devframes/hub\": \"^1.3.5\",\n        \"devframe\": \"^1.3.5\",\n        \"local-pkg\": \"^2.0.0\",\n        \"nostics\": \"^1.3.0\",\n        \"package-manager-detector\": \"^1.9.0\"\n      },\n      \"peerDependencies\": {\n        \"vite\": \"*\"\n      }\n    },\n    \"node_modules/@vitejs/devtools-rolldown\": {\n      \"version\": \"0.8.3\",\n      \"resolved\": \"https://registry.npmjs.org/@vitejs/devtools-rolldown/-/devtools-rolldown-0.8.3.tgz\",\n      \"integrity\": \"sha512-95MAHgtZciEOodHVkc/etLUP7GEGdsRP6EDu6o2LV3GTjhbfEfDTpuDKKeiHIozImq9N7Pnzx+3WKTaCrTY3vQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@rolldown/debug\": \"^1.2.16\",\n        \"@vitejs/devtools-kit\": \"0.8.3\",\n        \"diff\": \"^9.0.0\",\n        \"nostics\": \"^1.3.0\",\n        \"pathe\": \"^2.0.3\"\n      }\n    },\n    \"node_modules/@vitejs/devtools-vite\": {\n      \"version\": \"0.8.3\",\n      \"resolved\": \"https://registry.npmjs.org/@vitejs/devtools-vite/-/devtools-vite-0.8.3.tgz\",\n      \"integrity\": \"sha512-BejGAQHLHi1he6tuuZkIECrjCV+D9/xGYGXPK62A2WnBm2k/MFM+3R4KBjX33Y+Pi7AZWwYZnZa1NjV2ShQZQQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@vitejs/devtools-kit\": \"0.8.3\",\n        \"envinfo\": \"^7.21.0\",\n        \"nostics\": \"^1.3.0\",\n        \"pathe\": \"^2.0.3\",\n        \"perfect-debounce\": \"^2.1.0\"\n      },\n      \"peerDependencies\": {\n        \"vite\": \"*\"\n      }\n    },\n    \"node_modules/acorn\": {\n      \"version\": \"8.19.0\",\n      \"resolved\": \"https://registry.npmjs.org/acorn/-/acorn-8.19.0.tgz\",\n      \"integrity\": \"sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"bin\": {\n        \"acorn\": \"bin/acorn\"\n      },\n      \"engines\": {\n        \"node\": \">=0.4.0\"\n      }\n    },\n    \"node_modules/cac\": {\n      \"version\": \"7.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/cac/-/cac-7.1.1.tgz\",\n      \"integrity\": \"sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=20.19.0\"\n      }\n    },\n    \"node_modules/confbox\": {\n      \"version\": \"0.3.2\",\n      \"resolved\": \"https://registry.npmjs.org/confbox/-/confbox-0.3.2.tgz\",\n      \"integrity\": \"sha512-ZUAKhKlkCOrIGKc8cj7zek9s9z1mveHif/25nUshI2BzCRzF7KH7KHa+Lnh2ubq+e1tIlaFuP763mzW4qVoehg==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/cross-spawn\": {\n      \"version\": \"7.1.2\",\n      \"resolved\": \"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz\",\n      \"integrity\": \"sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"path-key\": \"^3.1.0\",\n        \"shebang-command\": \"^2.0.0\",\n        \"which\": \"^2.0.1\"\n      },\n      \"engines\": {\n        \"node\": \">= 8\"\n      }\n    },\n    \"node_modules/crossws\": {\n      \"version\": \"0.4.17\",\n      \"resolved\": \"https://registry.npmjs.org/crossws/-/crossws-0.4.17.tgz\",\n      \"integrity\": \"sha512-YG2kyfafNXKmu7e6k64yrj6whrw7m5sBIsOSXOlJ/72X3TQWRQuw8DhvXFDcBk8HF77PnTSygnm7xpYCTnFpow==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"peerDependencies\": {\n        \"srvx\": \">=0.11.5\"\n      },\n      \"peerDependenciesMeta\": {\n        \"srvx\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/destr\": {\n      \"version\": \"2.0.5\",\n      \"resolved\": \"https://registry.npmjs.org/destr/-/destr-2.0.5.tgz\",\n      \"integrity\": \"sha512-ugFTXCtDZunbzasqBxrK93Ik/DRYsO6S/fedkWEMKqt04xZ4csmnmwGDBAb07QWNaGMAmnTIemsYZCksjATwsA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/detect-libc\": {\n      \"version\": \"2.1.2\",\n      \"resolved\": \"https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz\",\n      \"integrity\": \"sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==\",\n      \"dev\": true,\n      \"license\": \"Apache-2.0\",\n      \"engines\": {\n        \"node\": \">=8\"\n      }\n    },\n    \"node_modules/devframe\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/devframe/-/devframe-1.4.0.tgz\",\n      \"integrity\": \"sha512-NwXHetQRcBTbAVBSF8duDPFmaB4h673VBLr6oJ6BOGcAxfUc9XLB2FqsRzWkTeRbTIRqPp/dT//PhhqokETz/Q==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"crossws\": \"^0.4.17\",\n        \"h3\": \"^2.0.8\",\n        \"nostics\": \"^1.4.0\",\n        \"pathe\": \"^2.0.3\"\n      },\n      \"bin\": {\n        \"devframe\": \"bin/devframe.mjs\"\n      },\n      \"peerDependencies\": {\n        \"@devframes/agentic\": \"1.4.0\",\n        \"cac\": \"^7.0.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@devframes/agentic\": {\n          \"optional\": true\n        },\n        \"cac\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/diff\": {\n      \"version\": \"9.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/diff/-/diff-9.0.0.tgz\",\n      \"integrity\": \"sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==\",\n      \"dev\": true,\n      \"license\": \"BSD-3-Clause\",\n      \"engines\": {\n        \"node\": \">=0.3.1\"\n      }\n    },\n    \"node_modules/envinfo\": {\n      \"version\": \"7.21.0\",\n      \"resolved\": \"https://registry.npmjs.org/envinfo/-/envinfo-7.21.0.tgz\",\n      \"integrity\": \"sha512-Lw7I8Zp5YKHFCXL7+Dz95g4CcbMEpgvqZNNq3AmlT5XAV6CgAAk6gyAMqn2zjw08K9BHfcNuKrMiCPLByGafow==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"bin\": {\n        \"envinfo\": \"dist/cli.js\"\n      },\n      \"engines\": {\n        \"node\": \">=4\"\n      }\n    },\n    \"node_modules/eventsource\": {\n      \"version\": \"3.0.7\",\n      \"resolved\": \"https://registry.npmjs.org/eventsource/-/eventsource-3.0.7.tgz\",\n      \"integrity\": \"sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"eventsource-parser\": \"^3.0.1\"\n      },\n      \"engines\": {\n        \"node\": \">=18.0.0\"\n      }\n    },\n    \"node_modules/eventsource-parser\": {\n      \"version\": \"3.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.1.1.tgz\",\n      \"integrity\": \"sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=18.0.0\"\n      }\n    },\n    \"node_modules/exsolve\": {\n      \"version\": \"1.2.0\",\n      \"resolved\": \"https://registry.npmjs.org/exsolve/-/exsolve-1.2.0.tgz\",\n      \"integrity\": \"sha512-h1pQPR9XoeSMdntRNCjyTznaume4UpfXrULBnlkZ2CUM/G5eSa+pBByGldO5uR8dxbPC+OuJXsPPNf+JZ81ADg==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/fdir\": {\n      \"version\": \"6.5.0\",\n      \"resolved\": \"https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz\",\n      \"integrity\": \"sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=12.0.0\"\n      },\n      \"peerDependencies\": {\n        \"picomatch\": \"^3 || ^4\"\n      },\n      \"peerDependenciesMeta\": {\n        \"picomatch\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/fsevents\": {\n      \"version\": \"2.3.3\",\n      \"resolved\": \"https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz\",\n      \"integrity\": \"sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==\",\n      \"dev\": true,\n      \"hasInstallScript\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"darwin\"\n      ],\n      \"engines\": {\n        \"node\": \"^8.16.0 || ^10.6.0 || >=11.0.0\"\n      }\n    },\n    \"node_modules/h3\": {\n      \"version\": \"2.0.8\",\n      \"resolved\": \"https://registry.npmjs.org/h3/-/h3-2.0.8.tgz\",\n      \"integrity\": \"sha512-ENuKlF9kC6E6PrvY1PUyE0qkrnnPTIt2/v48uyEEfTVfgoiqBCE0uwwf++2XrWwT1gxjQBDLQ8PAsmZVniKvTw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"rou3\": \"^1.0.0\",\n        \"srvx\": \"^1.0.6\"\n      },\n      \"bin\": {\n        \"h3\": \"bin/h3.mjs\"\n      },\n      \"engines\": {\n        \"node\": \">=20.19.0\"\n      },\n      \"peerDependencies\": {\n        \"crossws\": \"^0.4.12\",\n        \"ocache\": \">=0.3.0\"\n      },\n      \"peerDependenciesMeta\": {\n        \"crossws\": {\n          \"optional\": true\n        },\n        \"ocache\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/isexe\": {\n      \"version\": \"2.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz\",\n      \"integrity\": \"sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==\",\n      \"dev\": true,\n      \"license\": \"ISC\"\n    },\n    \"node_modules/jose\": {\n      \"version\": \"6.2.18\",\n      \"resolved\": \"https://registry.npmjs.org/jose/-/jose-6.2.18.tgz\",\n      \"integrity\": \"sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/panva\"\n      }\n    },\n    \"node_modules/lightningcss\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz\",\n      \"integrity\": \"sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==\",\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"dependencies\": {\n        \"detect-libc\": \"^2.0.3\"\n      },\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      },\n      \"optionalDependencies\": {\n        \"lightningcss-android-arm64\": \"1.33.0\",\n        \"lightningcss-darwin-arm64\": \"1.33.0\",\n        \"lightningcss-darwin-x64\": \"1.33.0\",\n        \"lightningcss-freebsd-x64\": \"1.33.0\",\n        \"lightningcss-linux-arm-gnueabihf\": \"1.33.0\",\n        \"lightningcss-linux-arm64-gnu\": \"1.33.0\",\n        \"lightningcss-linux-arm64-musl\": \"1.33.0\",\n        \"lightningcss-linux-x64-gnu\": \"1.33.0\",\n        \"lightningcss-linux-x64-musl\": \"1.33.0\",\n        \"lightningcss-win32-arm64-msvc\": \"1.33.0\",\n        \"lightningcss-win32-x64-msvc\": \"1.33.0\"\n      }\n    },\n    \"node_modules/lightningcss-android-arm64\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz\",\n      \"integrity\": \"sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"android\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-darwin-arm64\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz\",\n      \"integrity\": \"sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"darwin\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-darwin-x64\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.33.0.tgz\",\n      \"integrity\": \"sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"darwin\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-freebsd-x64\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.33.0.tgz\",\n      \"integrity\": \"sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"freebsd\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-linux-arm-gnueabihf\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.33.0.tgz\",\n      \"integrity\": \"sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==\",\n      \"cpu\": [\n        \"arm\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-linux-arm64-gnu\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.33.0.tgz\",\n      \"integrity\": \"sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-linux-arm64-musl\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz\",\n      \"integrity\": \"sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"musl\"\n      ],\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-linux-x64-gnu\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz\",\n      \"integrity\": \"sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"glibc\"\n      ],\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-linux-x64-musl\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz\",\n      \"integrity\": \"sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"libc\": [\n        \"musl\"\n      ],\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"linux\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-win32-arm64-msvc\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.33.0.tgz\",\n      \"integrity\": \"sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==\",\n      \"cpu\": [\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"win32\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/lightningcss-win32-x64-msvc\": {\n      \"version\": \"1.33.0\",\n      \"resolved\": \"https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz\",\n      \"integrity\": \"sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==\",\n      \"cpu\": [\n        \"x64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MPL-2.0\",\n      \"optional\": true,\n      \"os\": [\n        \"win32\"\n      ],\n      \"engines\": {\n        \"node\": \">= 12.0.0\"\n      },\n      \"funding\": {\n        \"type\": \"opencollective\",\n        \"url\": \"https://opencollective.com/parcel\"\n      }\n    },\n    \"node_modules/local-pkg\": {\n      \"version\": \"2.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/local-pkg/-/local-pkg-2.0.0.tgz\",\n      \"integrity\": \"sha512-xvTNwM27EpU+fkLSpo33Pq/nm8m5zNf0aU/hF4W4ZM9RHQjVZa5KTmmXIzEzVsdI09NOUqj0djHhTv96sUowSQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"mlly\": \"^1.8.2\",\n        \"pkg-types\": \"^2.3.1\",\n        \"quansync\": \"^1.0.0\"\n      },\n      \"engines\": {\n        \"node\": \">=20.19.0\"\n      },\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/antfu\"\n      }\n    },\n    \"node_modules/mlly\": {\n      \"version\": \"1.8.2\",\n      \"resolved\": \"https://registry.npmjs.org/mlly/-/mlly-1.8.2.tgz\",\n      \"integrity\": \"sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"acorn\": \"^8.16.0\",\n        \"pathe\": \"^2.0.3\",\n        \"pkg-types\": \"^1.3.1\",\n        \"ufo\": \"^1.6.3\"\n      }\n    },\n    \"node_modules/mlly/node_modules/confbox\": {\n      \"version\": \"0.1.8\",\n      \"resolved\": \"https://registry.npmjs.org/confbox/-/confbox-0.1.8.tgz\",\n      \"integrity\": \"sha512-RMtmw0iFkeR4YV+fUOSucriAQNb9g8zFR52MWCtl+cCZOFRNL6zeB395vPzFhEjjn4fMxXudmELnl/KF/WrK6w==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/mlly/node_modules/pkg-types\": {\n      \"version\": \"1.3.1\",\n      \"resolved\": \"https://registry.npmjs.org/pkg-types/-/pkg-types-1.3.1.tgz\",\n      \"integrity\": \"sha512-/Jm5M4RvtBFVkKWRu2BLUTNP8/M2a+UwuAX+ae4770q1qVGtfjG+WTCupoZixokjmHiry8uI+dlY8KXYV5HVVQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"confbox\": \"^0.1.8\",\n        \"mlly\": \"^1.7.4\",\n        \"pathe\": \"^2.0.1\"\n      }\n    },\n    \"node_modules/nanoid\": {\n      \"version\": \"3.3.20\",\n      \"resolved\": \"https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz\",\n      \"integrity\": \"sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==\",\n      \"dev\": true,\n      \"funding\": [\n        {\n          \"type\": \"github\",\n          \"url\": \"https://github.com/sponsors/ai\"\n        }\n      ],\n      \"license\": \"MIT\",\n      \"bin\": {\n        \"nanoid\": \"bin/nanoid.cjs\"\n      },\n      \"engines\": {\n        \"node\": \"^10 || ^12 || ^13.7 || ^14 || >=15.0.1\"\n      }\n    },\n    \"node_modules/napi-windows-process-start-time\": {\n      \"version\": \"0.1.0\",\n      \"resolved\": \"https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz\",\n      \"integrity\": \"sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==\",\n      \"cpu\": [\n        \"x64\",\n        \"arm64\"\n      ],\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"os\": [\n        \"win32\"\n      ],\n      \"engines\": {\n        \"node\": \">=20\"\n      }\n    },\n    \"node_modules/nostics\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/nostics/-/nostics-1.4.0.tgz\",\n      \"integrity\": \"sha512-WjXHOuNuzY3MPKOoCT2zL1Sa3cS2mOUe4o8F94JvBOH2cGfyNItbQmCb2pNHIxoodd5O+vtmmHq7PoSZVGgCHA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/obug\": {\n      \"version\": \"3.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/obug/-/obug-3.0.0.tgz\",\n      \"integrity\": \"sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==\",\n      \"dev\": true,\n      \"funding\": [\n        \"https://github.com/sponsors/sxzz\",\n        \"https://opencollective.com/debug\"\n      ],\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=12.20.0\"\n      }\n    },\n    \"node_modules/package-manager-detector\": {\n      \"version\": \"1.10.0\",\n      \"resolved\": \"https://registry.npmjs.org/package-manager-detector/-/package-manager-detector-1.10.0.tgz\",\n      \"integrity\": \"sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/path-key\": {\n      \"version\": \"3.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz\",\n      \"integrity\": \"sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=8\"\n      }\n    },\n    \"node_modules/pathe\": {\n      \"version\": \"2.0.3\",\n      \"resolved\": \"https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz\",\n      \"integrity\": \"sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/perfect-debounce\": {\n      \"version\": \"2.1.0\",\n      \"resolved\": \"https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz\",\n      \"integrity\": \"sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/picocolors\": {\n      \"version\": \"1.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz\",\n      \"integrity\": \"sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==\",\n      \"dev\": true,\n      \"license\": \"ISC\"\n    },\n    \"node_modules/picomatch\": {\n      \"version\": \"4.0.7\",\n      \"resolved\": \"https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz\",\n      \"integrity\": \"sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=12\"\n      },\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/jonschlinkert\"\n      }\n    },\n    \"node_modules/pkce-challenge\": {\n      \"version\": \"5.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/pkce-challenge/-/pkce-challenge-5.0.2.tgz\",\n      \"integrity\": \"sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=16.20.0\"\n      }\n    },\n    \"node_modules/pkg-types\": {\n      \"version\": \"2.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/pkg-types/-/pkg-types-2.4.0.tgz\",\n      \"integrity\": \"sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"confbox\": \"^0.3.1\",\n        \"exsolve\": \"^1.1.3\",\n        \"pathe\": \"^2.0.3\"\n      }\n    },\n    \"node_modules/postcss\": {\n      \"version\": \"8.5.34\",\n      \"resolved\": \"https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz\",\n      \"integrity\": \"sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==\",\n      \"dev\": true,\n      \"funding\": [\n        {\n          \"type\": \"opencollective\",\n          \"url\": \"https://opencollective.com/postcss/\"\n        },\n        {\n          \"type\": \"tidelift\",\n          \"url\": \"https://tidelift.com/funding/github/npm/postcss\"\n        },\n        {\n          \"type\": \"github\",\n          \"url\": \"https://github.com/sponsors/ai\"\n        }\n      ],\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"nanoid\": \"^3.3.20\",\n        \"picocolors\": \"^1.1.1\",\n        \"source-map-js\": \"^1.2.4\"\n      },\n      \"engines\": {\n        \"node\": \"^10 || ^12 || >=14\"\n      }\n    },\n    \"node_modules/quansync\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/quansync/-/quansync-1.0.0.tgz\",\n      \"integrity\": \"sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA==\",\n      \"dev\": true,\n      \"funding\": [\n        {\n          \"type\": \"individual\",\n          \"url\": \"https://github.com/sponsors/antfu\"\n        },\n        {\n          \"type\": \"individual\",\n          \"url\": \"https://github.com/sponsors/sxzz\"\n        }\n      ],\n      \"license\": \"MIT\"\n    },\n    \"node_modules/rolldown\": {\n      \"version\": \"1.3.4\",\n      \"resolved\": \"https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz\",\n      \"integrity\": \"sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"@oxc-project/types\": \"=0.160.0\",\n        \"@rolldown/pluginutils\": \"^1.0.0\"\n      },\n      \"bin\": {\n        \"rolldown\": \"bin/cli.mjs\"\n      },\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      },\n      \"optionalDependencies\": {\n        \"@rolldown/binding-android-arm-eabi\": \"1.3.4\",\n        \"@rolldown/binding-android-arm64\": \"1.3.4\",\n        \"@rolldown/binding-darwin-arm64\": \"1.3.4\",\n        \"@rolldown/binding-darwin-x64\": \"1.3.4\",\n        \"@rolldown/binding-freebsd-x64\": \"1.3.4\",\n        \"@rolldown/binding-linux-arm-gnueabihf\": \"1.3.4\",\n        \"@rolldown/binding-linux-arm64-gnu\": \"1.3.4\",\n        \"@rolldown/binding-linux-arm64-musl\": \"1.3.4\",\n        \"@rolldown/binding-linux-ppc64-gnu\": \"1.3.4\",\n        \"@rolldown/binding-linux-s390x-gnu\": \"1.3.4\",\n        \"@rolldown/binding-linux-x64-gnu\": \"1.3.4\",\n        \"@rolldown/binding-linux-x64-musl\": \"1.3.4\",\n        \"@rolldown/binding-openharmony-arm64\": \"1.3.4\",\n        \"@rolldown/binding-wasm32-wasi\": \"1.3.4\",\n        \"@rolldown/binding-win32-arm64-msvc\": \"1.3.4\",\n        \"@rolldown/binding-win32-x64-msvc\": \"1.3.4\"\n      }\n    },\n    \"node_modules/rou3\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/rou3/-/rou3-1.0.0.tgz\",\n      \"integrity\": \"sha512-ySeaQkSrua+ut9g+65I7FHqOFBaY8tV0FmccXItoq0q21se32Q3u4YiW7/RqXSosWgYJaaKwRHXy3BST9PeCNQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=20.19.0\"\n      }\n    },\n    \"node_modules/shebang-command\": {\n      \"version\": \"2.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz\",\n      \"integrity\": \"sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"shebang-regex\": \"^3.0.0\"\n      },\n      \"engines\": {\n        \"node\": \">=8\"\n      }\n    },\n    \"node_modules/shebang-regex\": {\n      \"version\": \"3.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz\",\n      \"integrity\": \"sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=8\"\n      }\n    },\n    \"node_modules/source-map-js\": {\n      \"version\": \"1.3.0\",\n      \"resolved\": \"https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz\",\n      \"integrity\": \"sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==\",\n      \"dev\": true,\n      \"license\": \"BSD-3-Clause\",\n      \"engines\": {\n        \"node\": \">=6.0.0\"\n      }\n    },\n    \"node_modules/srvx\": {\n      \"version\": \"1.0.8\",\n      \"resolved\": \"https://registry.npmjs.org/srvx/-/srvx-1.0.8.tgz\",\n      \"integrity\": \"sha512-ngFS/J6St4PJfHRHGjr78xkPPtbyXtdMOLNE4x/XZunEK3OhV7aGUWMHf9WTUEy6wm1U0W4okkd82ZFFWRVQTw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"bin\": {\n        \"srvx\": \"bin/srvx.mjs\"\n      },\n      \"engines\": {\n        \"node\": \">=20.16.0\"\n      }\n    },\n    \"node_modules/tinyexec\": {\n      \"version\": \"1.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/tinyexec/-/tinyexec-1.4.0.tgz\",\n      \"integrity\": \"sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=18\"\n      }\n    },\n    \"node_modules/tinyglobby\": {\n      \"version\": \"0.2.17\",\n      \"resolved\": \"https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz\",\n      \"integrity\": \"sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"fdir\": \"^6.5.0\",\n        \"picomatch\": \"^4.0.4\"\n      },\n      \"engines\": {\n        \"node\": \">=12.0.0\"\n      },\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/SuperchupuDev\"\n      }\n    },\n    \"node_modules/ufo\": {\n      \"version\": \"1.6.4\",\n      \"resolved\": \"https://registry.npmjs.org/ufo/-/ufo-1.6.4.tgz\",\n      \"integrity\": \"sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/vite\": {\n      \"version\": \"8.4.0\",\n      \"resolved\": \"https://registry.npmjs.org/vite/-/vite-8.4.0.tgz\",\n      \"integrity\": \"sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"lightningcss\": \"^1.33.0\",\n        \"picomatch\": \"^4.0.7\",\n        \"postcss\": \"^8.5.33\",\n        \"rolldown\": \"~1.3.2\",\n        \"tinyglobby\": \"^0.2.17\"\n      },\n      \"bin\": {\n        \"vite\": \"bin/vite.js\"\n      },\n      \"engines\": {\n        \"node\": \"^20.19.0 || >=22.12.0\"\n      },\n      \"funding\": {\n        \"url\": \"https://github.com/vitejs/vite?sponsor=1\"\n      },\n      \"optionalDependencies\": {\n        \"fsevents\": \"~2.3.3\",\n        \"napi-windows-process-start-time\": \"^0.1.0\"\n      },\n      \"peerDependencies\": {\n        \"@types/node\": \"^20.19.0 || >=22.12.0\",\n        \"@vitejs/devtools\": \"^0.7.1 || ^0.8.0\",\n        \"esbuild\": \"^0.27.0 || ^0.28.0\",\n        \"jiti\": \">=1.21.0\",\n        \"less\": \"^4.0.0\",\n        \"sass\": \"^1.70.0\",\n        \"sass-embedded\": \"^1.70.0\",\n        \"stylus\": \">=0.54.8\",\n        \"sugarss\": \"^5.0.0\",\n        \"terser\": \"^5.16.0\",\n        \"tsx\": \"^4.8.1\",\n        \"yaml\": \"^2.4.2\"\n      },\n      \"peerDependenciesMeta\": {\n        \"@types/node\": {\n          \"optional\": true\n        },\n        \"@vitejs/devtools\": {\n          \"optional\": true\n        },\n        \"esbuild\": {\n          \"optional\": true\n        },\n        \"jiti\": {\n          \"optional\": true\n        },\n        \"less\": {\n          \"optional\": true\n        },\n        \"sass\": {\n          \"optional\": true\n        },\n        \"sass-embedded\": {\n          \"optional\": true\n        },\n        \"stylus\": {\n          \"optional\": true\n        },\n        \"sugarss\": {\n          \"optional\": true\n        },\n        \"terser\": {\n          \"optional\": true\n        },\n        \"tsx\": {\n          \"optional\": true\n        },\n        \"yaml\": {\n          \"optional\": true\n        }\n      }\n    },\n    \"node_modules/which\": {\n      \"version\": \"2.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/which/-/which-2.0.2.tgz\",\n      \"integrity\": \"sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==\",\n      \"dev\": true,\n      \"license\": \"ISC\",\n      \"dependencies\": {\n        \"isexe\": \"^2.0.0\"\n      },\n      \"bin\": {\n        \"node-which\": \"bin/node-which\"\n      },\n      \"engines\": {\n        \"node\": \">= 8\"\n      }\n    },\n    \"node_modules/zigpty\": {\n      \"version\": \"0.2.1\",\n      \"resolved\": \"https://registry.npmjs.org/zigpty/-/zigpty-0.2.1.tgz\",\n      \"integrity\": \"sha512-MR9JqJx2wf5f4wz8zpx050AlqrmWeIW+1h0SO5iEyhG3HFRjY5luC3szS2ux2EGuPjE5OU9ZAuiCBeMWBTrqZw==\",\n      \"dev\": true,\n      \"workspaces\": [\n        \"playground\"\n      ]\n    },\n    \"node_modules/zod\": {\n      \"version\": \"4.6.7\",\n      \"resolved\": \"https://registry.npmjs.org/zod/-/zod-4.6.7.tgz\",\n      \"integrity\": \"sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/colinhacks\"\n      }\n    }\n  }\n}\n"
+    },
+    {
+      "id": "c83236355f65",
+      "path": "miquel-images/29fa68a060ab1f2b6864.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 580193,
+      "hash": "c291634869c537e5252236c59dc59fc3cb928347d6013ff79e9eaa90485b12c5"
+    },
+    {
+      "id": "df90046f6861",
+      "path": "miquel-images/5f7550ab6803651871b7.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 6157,
+      "hash": "949b81c7dfc31587d2db0082fd8c5c7e88bd332709f52077d63cc0702a36f8cd"
+    },
+    {
+      "id": "09207023086d",
+      "path": "miquel-images/3f6c3e93b5c8efce2d47.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 41090,
+      "hash": "7c28da142558630dbab33e99cab238cfc209f1ad00e3163f7b49f5a31a608641"
+    },
+    {
+      "id": "b910f6fd1802",
+      "path": "miquel-images/b0ae550e23698b5647f8.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 80708,
+      "hash": "c6914af97e6cc4e928d25d03dc6842205b4ecfe424eabe525c1352654649c471"
+    },
+    {
+      "id": "9b5b29001673",
+      "path": "miquel-images/acfc179825cfcb33135d.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 8128,
+      "hash": "bcf633f64dbb2f981af171d96879eaff3e60d4013d3843ad7451d808f9a92c4f"
+    },
+    {
+      "id": "9c57dfbd7dad",
+      "path": "miquel-images/7a5dceab6a40d30bc05a.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 39016,
+      "hash": "0e4b5e8934ec029727da7d49059a6d845ea1f8ea8c23589edd9da2cce6f6100b"
+    },
+    {
+      "id": "6968532334b6",
+      "path": "miquel-images/d44299c1f573f4e0c974.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 312779,
+      "hash": "f61feefaa799fdb4d9644524df045e949939fc8170ab37aaef5cf9bd0996f915"
+    },
+    {
+      "id": "17649921148a",
+      "path": "miquel-images/3fbb162adebbf2a9054a.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 9331,
+      "hash": "9ae25f95dc4763ebb914ec295342de8e3c3109fb247eaab45992bf3db5723a11"
+    },
+    {
+      "id": "4b8cda9722bc",
+      "path": "miquel-images/01d5c6fa3e3cce082958.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 100724,
+      "hash": "238d3e67f70ecb8a2d48927e5aca970c2ddc0ae50b297475cf463f34770e2541"
+    },
+    {
+      "id": "923ab170044d",
+      "path": "miquel-images/f982f88efe1dfe5fc5a1.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 84451,
+      "hash": "c81ff7173f743e1f2557331640fa15ae39f6ac4ee74e5570e0e389e66ec31780"
+    },
+    {
+      "id": "1be0acc5d505",
+      "path": "miquel-images/5bf310e8bdb49dfda835.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 119674,
+      "hash": "565dcf6e222b648b0d1b4fe34e1893545e81a2f684fea1e4feb43a54b177cff9"
+    },
+    {
+      "id": "f77b9269dd11",
+      "path": "miquel-images/8271840dac1c0470c2cf.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 666312,
+      "hash": "f24f21b8fcf931a7d4211e169de76a61be4a8422d13753560ae96c26206a619c"
+    },
+    {
+      "id": "f4f08a9e5f5d",
+      "path": "miquel-images/cf6ea56a413420dc519d.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 5523,
+      "hash": "971bdd2894d5d7652060d9a5b80d1e6db24f64ebacff94117b0cce321e05579d"
+    },
+    {
+      "id": "1a191beceab4",
+      "path": "miquel-images/f859cb52adf0c9a1c3b4.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 31382,
+      "hash": "ae7401f288eb643f5a2dee9bf965f751b0cab497c5fad50a4a626c8c9f878e85"
+    },
+    {
+      "id": "1cbd999ce3ea",
+      "path": "miquel-images/97e50a55d70b30ce7eda.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 5095,
+      "hash": "acd41549f53c96dd2909b5123c463d5d314a710218c7ff63fa54d8424acb6ad2"
+    },
+    {
+      "id": "81f510da4a1d",
+      "path": "miquel-images/7fe6dabe4530b5df148f.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 580168,
+      "hash": "235c2e774dc54ffbccebeab62759ca2a29ecfd420d638e66799aca0625895758"
+    },
+    {
+      "id": "bb459551d177",
+      "path": "miquel-images/033ba8d16908fdcdf779.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 13425,
+      "hash": "db616c40bec14d669cb056803d951d6283191bb9aa44f0492068ca794c180492"
+    },
+    {
+      "id": "5cc210d68a97",
+      "path": "miquel-images/970d111cec209833bbb8.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 299377,
+      "hash": "9e13164e2bcf8525d9354e5188c44b309db85423d9ccf301da4a43c336ac62bf"
+    },
+    {
+      "id": "43e08392976d",
+      "path": "miquel-images/ef580534dca923a1c5d2.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 14880,
+      "hash": "10abccc836f3dc58c0569dbb548f02822a2aa82c8bd88556c070e2e69e0dfb0c"
+    },
+    {
+      "id": "95a2e1cc9ff6",
+      "path": "miquel-images/84fc4f27aa5d90d64a5d.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 131936,
+      "hash": "67c597e4aff0c7a5451b8750b8a9bc5374dd3888b287963db18aaed4874d6bc0"
+    },
+    {
+      "id": "ded56e7a7789",
+      "path": "miquel-images/70119941a3c3729691f4.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 51833,
+      "hash": "f4d2be7e3a024e2118a40fbf20d87fb8e826def2fa393308e1327f4a97898670"
+    },
+    {
+      "id": "05eccf978463",
+      "path": "miquel-images/c80f21394aac7d8dccda.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 20352,
+      "hash": "9ac2a4e927052589514cbb0ba1eb8be58ba5bd4338d2625312cec0d745a020cb"
+    },
+    {
+      "id": "8413ccfb6c81",
+      "path": "miquel-images/1d6848421cfae9c7680f.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 132614,
+      "hash": "6f7c4a760a65363a125f50094883c25a4f5e193481c41b5f4a1c9455b34166f2"
+    },
+    {
+      "id": "78cf662162ad",
+      "path": "miquel-images/8e6fc9d09377d2bcc46b.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 345232,
+      "hash": "6416bb26032e051cfee4cb7f2143016632b6e7d82a23f6732e03e51397cdacbd"
+    },
+    {
+      "id": "b0aee52cc808",
+      "path": "miquel-images/3297798d446ecf76ff37.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 12799,
+      "hash": "ac7dbc85b22b3b28e9887d63c5654dc1ba7d4a747068ad37a9ff97d8e5d3e7a9"
+    },
+    {
+      "id": "6ab76e687b08",
+      "path": "miquel-images/b273cc63d3602533bbf9.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 76268,
+      "hash": "9d18c83870232209f3e8016e999f70fa1fa4b74c0e3f1eb60cafc178d266f535"
+    },
+    {
+      "id": "b21c6e2ef6ff",
+      "path": "miquel-images/a0b6689f9ddf04329d51.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 356879,
+      "hash": "3fff7c81fb0612c2d9403adee91cca7b90ea452b49f3e0b1e1faecaa2be3b521"
+    },
+    {
+      "id": "21071300f77d",
+      "path": "miquel-images/ddf0d505af186051b166.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 10657,
+      "hash": "d171c0e614ca9b1d8622e9dd57d6f90eabcb6e3a09c46aeedaa8f532ff1cd950"
+    },
+    {
+      "id": "c940b8d187cb",
+      "path": "miquel-images/1e6bfed93a6510d682fe.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 10975,
+      "hash": "b13e6106af8e57e2b739e1aa25ce9688e267b4d3c91fe7389bfc095ba580c4fd"
+    },
+    {
+      "id": "3fc9b7c57ce0",
+      "path": "miquel-images/5bd1d5e1b3cfe8381e9d.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 120044,
+      "hash": "4614c439e7902352885c2b2f122216fc12d31d3bdd7cc3002089c81c4f6e9aa9"
+    },
+    {
+      "id": "1c1330770ca9",
+      "path": "miquel-images/d4a38e03eeae3ce8b14e.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 47641,
+      "hash": "b9450a36b98e59ec13fb82ff6e52066e2178f7723f0b7b649c0265fff498c30d"
+    },
+    {
+      "id": "fbbdb73d327f",
+      "path": "miquel-images/0a01935e6e0014ff2797.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 6547,
+      "hash": "41d74515c7165585dcab63a569f6627cf44835186f92edea802aceae8c2b14d0"
+    },
+    {
+      "id": "44d9aa3f681e",
+      "path": "miquel-images/2eb7bb7e8a960c37db38.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 644888,
+      "hash": "77ae5f04743b817a612ecdfb983eadcc9367d48bdfbc730ddd7841aa2e152ff2"
+    },
+    {
+      "id": "ba99bc1fdc1c",
+      "path": "miquel-images/caba557aade7d6fdd91f.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 323236,
+      "hash": "d96b81f5b0b9e58962fa40635cac5200ace3587d6c53d9008d2525282a6cca6c"
+    },
+    {
+      "id": "6c0ad6f5f578",
+      "path": "miquel-images/8f71525e125995bb26bd.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 422033,
+      "hash": "cb0b2b0851e390dc055335f7b2e683720f9054c3a408051211fbcfa74caddce1"
+    },
+    {
+      "id": "8c2b329117db",
+      "path": "miquel-images/19f35f56cc1e5cc857c4.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 503369,
+      "hash": "27b6f962054ee4272618b0aba54c764c3f8f22b5eb9c568f0af4bbf1d0ba5461"
+    },
+    {
+      "id": "90d1170de422",
+      "path": "miquel-images/2902754bbe6aad8ad8d1.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 17243,
+      "hash": "071c9d3263871fb7d4f4640f41919052ace09498594c5eddf626d21be13d053f"
+    },
+    {
+      "id": "6aefd1967492",
+      "path": "miquel-images/08ce51650673e645d81a.svg",
+      "type": "file",
+      "format": "text/svg",
+      "size": 1171,
+      "hash": "51fa674941cd2738406d511313c14388f4c62d32dcc735c272aaee765c1e18eb",
+      "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg id=\"Layer_1\" data-name=\"Layer 1\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 720\">\n  <defs>\n    <style>\n      .cls-1 {\n        fill: #25d366;\n      }\n    </style>\n  </defs>\n  <path class=\"cls-1\" d=\"M360,0C161.18,0,0,161.18,0,360c0,65.41,17.45,126.75,47.94,179.61L0,720l187.02-44.21c51.34,28.18,110.28,44.21,172.98,44.21,198.82,0,360-161.18,360-360S558.82,0,360,0ZM360,655.52c-60.17,0-116.13-17.98-162.82-48.87l-110.49,28.14,30.99-105.61c-33.53-47.93-53.2-106.26-53.2-169.19,0-163.21,132.31-295.52,295.52-295.52s295.52,132.31,295.52,295.52-132.31,295.52-295.52,295.52Z\"/>\n  <path class=\"cls-1\" d=\"M444.35,407.52l87.1,41.06c4,1.88,6.56,5.94,6.2,10.34-.94,11.46-5.54,34.43-26.13,55.02-58.12,58.12-162.49-7.64-166.74-10.18-25.67-13.79-50.06-32.24-73.19-55.36s-41.58-47.52-55.37-73.19c-2.55-4.24-68.31-108.61-10.18-166.74,20.59-20.59,43.56-25.19,55.02-26.13,4.41-.36,8.46,2.2,10.34,6.2l41.07,87.1c1.94,4.12,1.09,9.02-2.13,12.24l-30.61,30.61c-6.62,6.62-8.56,16.93-4,25.11,11.17,20.03,26.19,39.32,43.59,57.07,17.75,17.4,37.04,32.43,57.07,43.59,8.18,4.56,18.48,2.62,25.11-4l30.61-30.61c3.22-3.22,8.12-4.08,12.24-2.13Z\"/>\n</svg>"
+    },
+    {
+      "id": "badf47357212",
+      "path": "miquel-images/43f4733a02dbf7a4d59b.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 84032,
+      "hash": "c90343244bce48a6892f44bc16aae0d964bc47a893b9f48746ac56aff336548e"
+    },
+    {
+      "id": "3a30b24b3f58",
+      "path": "miquel-images/03a8e33bb28633ce0666.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 369069,
+      "hash": "eb7e914dc6c820c2cc533c36b594a96950f33d382a96344e05ffdcbc822bdb50"
+    },
+    {
+      "id": "18625408dfe9",
+      "path": "miquel-images/5fcd496f0d934e7ae355.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 7910,
+      "hash": "eabeeba33dac93f1330a2bf0e53bb4a5ffe4fd07be6dfd45cb1a05961074a1aa"
+    },
+    {
+      "id": "b0b5ee9fe8cf",
+      "path": "miquel-images/65f1af8473503f6f6fe1.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 8801,
+      "hash": "aedac63753b2e61d5359a40f9791abf623d6d039559a5d27837b53b8cbc269f4"
+    },
+    {
+      "id": "bbebb1b7b646",
+      "path": "miquel-images/215bb8c6f21962012093.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 87678,
+      "hash": "936b82581104f24726a1cfd2b02c2b5e1783a85ed27434dd682c3762036aff71"
+    },
+    {
+      "id": "541a94349fef",
+      "path": "miquel-images/d288ad44fff3c133021c.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 178530,
+      "hash": "8c83a95cd3007f90193489f40575ed783ca943e50b18f80fb100c79fb7f27fd0"
+    },
+    {
+      "id": "fd4515cc34b8",
+      "path": "miquel-images/ef63e7f03124a0129e90.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 6447,
+      "hash": "10aa9eb3bf6c8a0152cadd1f96ff04cd7b0c077906b4169bb64888ba26a37bc0"
+    },
+    {
+      "id": "f90046ea1511",
+      "path": "miquel-images/f0e0846a2c7c17946b10.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 8401,
+      "hash": "ecd07dd7928c4d422da9471816d1bc444da038f5f74d47fe23e9e9f731043cac"
+    },
+    {
+      "id": "a427a55192e4",
+      "path": "miquel-images/31796582b131c384780d.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 469600,
+      "hash": "b58b0cb1a9d11fa47bcdd2839ce383b826f127fce59d67060c7811e85214bff0"
+    },
+    {
+      "id": "d7c111a2f530",
+      "path": "miquel-images/7202acbef6ebd41c1139.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 510990,
+      "hash": "a65bf106cd72d9f98ee58dc17478c7099b4e03a4dce80a6409183e0896236cb3"
+    },
+    {
+      "id": "eda0a3d22a5f",
+      "path": "miquel-images/e4b804a0ab43e2221a64.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 22018,
+      "hash": "333329b3e3ca92e7405a1c3846b4faf256775e8b51e52b98f8551ea8c44413f5"
+    },
+    {
+      "id": "701c6207e6bd",
+      "path": "miquel-images/9c414749582d5c78a965.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 5299,
+      "hash": "0370affed8cc67c58a14e10d75dfb8fa2a8683f5f0750ed665a418b454cba2b4"
+    },
+    {
+      "id": "524960416f34",
+      "path": "miquel-images/230e3b91e0ea3dbf2916.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 12352,
+      "hash": "604b826a28a5dc33a4b4540ddd755320b913c662b17f89b6f034faa7820a6b6f"
+    },
+    {
+      "id": "4a8a0dedf9c6",
+      "path": "miquel-images/225737bcc1748299a84c.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 3611,
+      "hash": "0df2be7fc0e6480dee30a10fa678e1514c2d922eb77c228201c923cfd46749b9"
+    },
+    {
+      "id": "fa65a08354bd",
+      "path": "miquel-images/6ac91e09938485a47724.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 92994,
+      "hash": "671f5bdf10bfebaf1e77c8949d4e48d05b2ed27fe2ba6d45b05451833715ca3b"
+    },
+    {
+      "id": "656316468e20",
+      "path": "miquel-images/bdc2b48d1b0a824b591c.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 54948,
+      "hash": "5522bf11239ab4a738437b07ba1e59601d64448cd44a66423daa627f6b012e1c"
+    },
+    {
+      "id": "caa9e6f81fa4",
+      "path": "miquel-images/a90144b1d64709d955ce.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 114828,
+      "hash": "6a0b6bcb82374f01b8b1f8b9a643d0eecfa09f14c4a2ad730f6f653ff8b5e1f0"
+    },
+    {
+      "id": "f16826496650",
+      "path": "miquel-images/4167894f13e499ba5145.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 150202,
+      "hash": "92f549aa1071117b5d57939cf90dca710003b511e27b1eb7de908109f75605d4"
+    },
+    {
+      "id": "ae3278b7c0f5",
+      "path": "miquel-images/b8c56763458be410c9df.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 542021,
+      "hash": "8ac234e3ebd2151cf7ab5231ff0b8509cc96d96a891bb068217da974fd71249f"
+    },
+    {
+      "id": "4c8b842abde7",
+      "path": "miquel-images/0329294fdf2782b40bb3.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 82668,
+      "hash": "e65a985b864329a540f87288485dbedf91e6ef729f06d1673240157bee421088"
+    },
+    {
+      "id": "1d7fa28e0ba3",
+      "path": "miquel-images/e59c4715bc70bed21cb2.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 119638,
+      "hash": "1133fe7e15b71b24edaaab283c2853f28559240575d297fea064ae6414706969"
+    },
+    {
+      "id": "53ac7cfebd90",
+      "path": "miquel-images/70696958a60a84d9032c.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 57111,
+      "hash": "a8bf373155213652ef9f8c1052933d1c0cd70c3ba80963bc1224ada78edb34fe"
+    },
+    {
+      "id": "5d6ce6e11ac0",
+      "path": "miquel-images/ee114aa58857cb4d3e77.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 562268,
+      "hash": "44896d7440a997715c97ff811885069ab499149f593bb07676fcf702ba21d43d"
+    },
+    {
+      "id": "8f61d93911ce",
+      "path": "miquel-images/2e093ac4fbd08705796f.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 55503,
+      "hash": "04e2d2b577181e02216b89b8559503a715b3bce004ec2823f6133de2aa0affcc"
+    },
+    {
+      "id": "8b03c91e2e9e",
+      "path": "miquel-images/d298e78df2c3868e8c39.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 27204,
+      "hash": "3f1da3eea84e4bddb18a845d34384cc0e5b31bbc84219f8dc21f288f9d293559"
+    },
+    {
+      "id": "2ecd98ed609b",
+      "path": "miquel-images/2c671f041f3b92e64587.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 5858,
+      "hash": "10e384b1a307a8c47b2b075739f933186141449349c252c0699e78432777450f"
+    },
+    {
+      "id": "036af973bdfe",
+      "path": "miquel-images/b1c243b175d5230ae5e4.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 58420,
+      "hash": "3431c72b7850abeefc5e95ab507b7ad602b7a5db833d9b456c499af58b8fc8fd"
+    },
+    {
+      "id": "fd8f566a444d",
+      "path": "miquel-images/53e70d248bc95415c5a1.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 3353,
+      "hash": "e83b26eced89aafe3ab83e32f831fa4489da05140305f15c2b992c5e3e0388c7"
+    },
+    {
+      "id": "180c29a478c3",
+      "path": "miquel-images/464a8c62b97ad180d852.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 27556,
+      "hash": "329c77377042917b68dd9aba22810dcb5d7b44dfb6650bf318965e8fe7ccdb04"
+    },
+    {
+      "id": "731ab0443721",
+      "path": "miquel-images/71ebf1e9092330c8b4ce.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 6113,
+      "hash": "8434da18f4a264d9767b7dbf72fd7e900c491e441e722e9216c46c148c78e1f8"
+    },
+    {
+      "id": "c294d29e533b",
+      "path": "miquel-images/f09acadaaaa6e0a19b61.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 167078,
+      "hash": "0c12a9e2bf79801e4995a10b699fcb63daf559b3fb6d195349cffb0a2851149c"
+    },
+    {
+      "id": "1cf41bfe4e6f",
+      "path": "miquel-images/a0da68db96eee86cf210.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 632913,
+      "hash": "fc007a6391b65c5c635fab4c33f91e69e308153933bb5a7326cae83e82714f2e"
+    },
+    {
+      "id": "f533cf5bb603",
+      "path": "miquel-images/a98779161bd484264b8a.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 620111,
+      "hash": "8497809c06dce5e380b3add8c067307c789d59cf782b850c2dd40c70ae93edd9"
+    },
+    {
+      "id": "7dfba82fe161",
+      "path": "miquel-images/76ff5800efaccbab9081.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 66918,
+      "hash": "ff56290e6972f133011c54b105d9da7075b01e153b8679c6b7ad3c059c759ae6"
+    },
+    {
+      "id": "b982b81ec9db",
+      "path": "miquel-images/392541354d5eaff52db6.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 56716,
+      "hash": "da4c2f1fd3a5ace36d3dd9f2a1829f2a1af172c4f5f64a7465b82c0f573da921"
+    },
+    {
+      "id": "a8ffd7b62f59",
+      "path": "miquel-images/5232ddf019925c9a8092.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 9207,
+      "hash": "e474b7eafed016f3b77ea764cde5cdfd7eb245f9f652accfad751466c435f609"
+    },
+    {
+      "id": "5ac3317f61f0",
+      "path": "miquel-images/291838f092ec0d943bbb.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 108908,
+      "hash": "e470beefd943f667a56b081608e2ecc46f8c1d162e23cc7013f8ef9f922ddbdc"
+    },
+    {
+      "id": "6302436d24ac",
+      "path": "miquel-images/d12649d961467bebbf66.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 7612,
+      "hash": "3edd1784f1d3079929df4a24453c821ca898a0f07b90d6526fa3652337b9350b"
+    },
+    {
+      "id": "af5032357bc1",
+      "path": "miquel-images/4a8d15c5ea62868dc35e.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 61581,
+      "hash": "6062666dc46709fac0c36d03ec3af0d56dcbaf9485cdc4805bfc11d22142ce95"
+    },
+    {
+      "id": "b9a5cb85526d",
+      "path": "miquel-images/fea12c078f669df8172b.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 126605,
+      "hash": "1446b4a24c1d06007465be85bb9aafa40f9a32eacc37b63bfc258a337ac7b2fc"
+    },
+    {
+      "id": "cbdfc19931a0",
+      "path": "miquel-images/9039e1725bcf4a0f182f.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 141205,
+      "hash": "06023b1a20bc145ac998519fb08b2eb30a91ddab42bd778d70cfd72d12c4ff4c"
+    },
+    {
+      "id": "ccde20b618b7",
+      "path": "miquel-images/3e27255e3014f5a5f5bf.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 618814,
+      "hash": "9b59d63580ea6f1477965d97ae4104c7295aeffd76340cf0b7c6245591c54ecb"
+    },
+    {
+      "id": "c408f496e5f3",
+      "path": "miquel-images/82e4afbe24a4522e8e7f.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 207472,
+      "hash": "e08da926409c349cae7ab4b1d22a263949a8a0ca5f1e81e575f0b38ade0c1124"
+    },
+    {
+      "id": "2199106a1b38",
+      "path": "miquel-images/2151ec50c33c5bc97c89.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 101923,
+      "hash": "78facbaefc3efddb3decab07cbb1e4de188a18f7458e41613427fd553e4c8198"
+    },
+    {
+      "id": "1a59b64d452c",
+      "path": "miquel-images/fb2768e288e0187b39ed.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 73376,
+      "hash": "8518dda6b995d828c87eadf46aac1d81c3d41ff02361d6cf82efd7493a7f6599"
+    },
+    {
+      "id": "e49c84c5e0eb",
+      "path": "miquel-images/20350fe3766731e72d89.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 105931,
+      "hash": "956f7eea2193d66eafe90ef3089ae76f4672c16bb126b9b2726dca41eb618784"
+    },
+    {
+      "id": "d5749dbc8d65",
+      "path": "miquel-images/3c417bdf9e6ca8ec992c.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 30237,
+      "hash": "47253502cdd9401412192327fa19b48034aedb6d0db1a8f7082a981007a1f2b0"
+    },
+    {
+      "id": "b01f801c2e82",
+      "path": "miquel-images/ab99e756ecac9f5146ae.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 32095,
+      "hash": "e521fee0e7b559a8cba31e56b615a567b9f5c2fb304dda75d4cc0db95c95a9db"
+    },
+    {
+      "id": "d5e9650eceb2",
+      "path": "miquel-images/73dea540dd00d27fa69c.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 89460,
+      "hash": "e9b8a10188f775ad75584374bf7d2d2dccc0643743abcf3952bff49fdff50d0f"
+    },
+    {
+      "id": "1a02ff49b9d3",
+      "path": "miquel-images/4f79fda883fd913eac97.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 16581,
+      "hash": "ffec0108dd05ec499b1f9c5253edbde0537d89c6fbbb4dd8752759b40512a424"
+    },
+    {
+      "id": "6091c91cdc74",
+      "path": "miquel-images/bdc3ef3bc42d78038ff0.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 36112,
+      "hash": "0d4d7d9713c2131a1a1bf01acc2f95f14dced471ba8f32ec516d22c34a59fa40"
+    },
+    {
+      "id": "9d69430c8f71",
+      "path": "miquel-images/3cc8fb2f7a3fb0a5d0a5.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 21401,
+      "hash": "69a3dd6100682f77dac68ac8b17be2de8c41bbfdb1a82ac5dbe20d54bb8e4dcd"
+    },
+    {
+      "id": "20950cac99c6",
+      "path": "miquel-images/f331e3a4df0032c2528f.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 23011,
+      "hash": "a3ed17eb18fc39de9cf3303e807e0ae53bf7bcda5ae39643637dbd061e7e3c89"
+    },
+    {
+      "id": "93a78043da07",
+      "path": "miquel-images/f13020906ad5fd4df3fd.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 165438,
+      "hash": "9d36097fc9c30790774fa6fc493e01172a956b1111ed9c09954e04d26adefe66"
+    },
+    {
+      "id": "ecd9a55b0e27",
+      "path": "miquel-images/61a99592eef79df33b82.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 197506,
+      "hash": "a6ed82f393668a56eabbe4ba3714d2a97bc3df2ee7fb2c98c489e134f9a58f79"
+    },
+    {
+      "id": "8ede2b9dc0a4",
+      "path": "miquel-images/be22edc898c824f035e5.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 35151,
+      "hash": "981732d4942c1fbcd65134606925c9b193684833792548558f68c83587d24d50"
+    },
+    {
+      "id": "b3e46a3a6139",
+      "path": "miquel-images/1b9c89adf6e117a8a439.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 100730,
+      "hash": "c2795ff7805dea5abfcf27a981058e7fad27fb4b11627bd4ca94ee894fd82989"
+    },
+    {
+      "id": "511a18766e2e",
+      "path": "miquel-images/226137d1197cfcc36c21.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 119890,
+      "hash": "9ba0792f8b06616dc4787b9ddc3a96105eb2f52ff253242d53d2416db57b621c"
+    },
+    {
+      "id": "db00072af812",
+      "path": "miquel-images/b32c248aef6ca52c414d.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 236107,
+      "hash": "164d1aa2cacada14777dcc747b91ae20ec7183d66e0607a700f4dfa50eccfdaf"
+    },
+    {
+      "id": "7bed1f7d61ab",
+      "path": "miquel-images/2ef0becfa25a10ab6c05.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 48811,
+      "hash": "bc0c7d3e7b005bb1ba16a59dedb3d765503b6633e17f3b2514d856cb58274f49"
+    },
+    {
+      "id": "5ba9d998309d",
+      "path": "miquel-images/566a611c4d5ca70686e8.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 26118,
+      "hash": "078d0373f24926653ebeba8ff6241aa5c52dacc1714b265e157f0a7f5ae8d339"
+    },
+    {
+      "id": "8477d63ca3d8",
+      "path": "miquel-images/b2174e21a4f775c091fa.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 195889,
+      "hash": "0db3ea1b32650acfcb56d56b937a683eea19a3b3d6a4c7905ea96b6a2437ac30"
+    },
+    {
+      "id": "f4f76761882c",
+      "path": "miquel-images/ffab250e00da5f8f5579.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 23143,
+      "hash": "c4b6bac44fe3fe87e520fa3fb6c31e720cebfded86f6dddf2a0f1b9eb995d6e8"
+    },
+    {
+      "id": "a20677f147ae",
+      "path": "miquel-images/41a4712b2c349b2ff637.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 96042,
+      "hash": "3c2b81042e26f1cc18b9e11aac5e76d37c2446a006474cb74390018af63d1070"
+    },
+    {
+      "id": "3e2f237aee60",
+      "path": "miquel-images/7d4540afa94befe9d552.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 176776,
+      "hash": "99142ce1bd3fd4faeeefdc3d47afe514f78a5a69f46240be0e18ef66b0a5f8c3"
+    },
+    {
+      "id": "d7180fdf8a2b",
+      "path": "miquel-images/a0ab0020b64da61775dc.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 19363,
+      "hash": "00690ed15ebd6831ce348680b921ff400f4739541e381f0ffad752b5dc88a884"
+    },
+    {
+      "id": "886ec69e6ecd",
+      "path": "miquel-images/15c9c51610aad83594fd.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 10510,
+      "hash": "dc50cd56aefdcd420a5b9997a5a2158505d30ca5219158ff756c4388c55a6b5c"
+    },
+    {
+      "id": "e7e0b21425b3",
+      "path": "miquel-images/5d638119c2b55fff018e.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 178657,
+      "hash": "bb031d7840db6c8df76b256f8906dab1e9837d1656220cd01f2c7e61ea6b867c"
+    },
+    {
+      "id": "80686d946af3",
+      "path": "miquel-images/d354b2b639455c56d7f9.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 26661,
+      "hash": "45b7892bb906d38c12fbb8b0b876cc664dc83798878b3b09b591e31763aac940"
+    },
+    {
+      "id": "595b36b287fe",
+      "path": "miquel-images/6be215d69cf029c2d1a5.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 30553,
+      "hash": "dd887fc44c02a5ff08f40bb2bea46e0d6dc3100343968da16a6d0cddc82b0498"
+    },
+    {
+      "id": "acdd490b4a58",
+      "path": "miquel-images/1fc12d3f3063d53741e2.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 132731,
+      "hash": "4404c3148d203ba5f2d4a058eda2e1e21375fd424da9e73105c33ae1e93e4c53"
+    },
+    {
+      "id": "ea1587853cec",
+      "path": "miquel-images/2036a3196a0dce0a977a.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 402431,
+      "hash": "8dbf9568f3cdd75042ba6a6ce4dd0e45bc179c8c8cfb04fe3b3e68e3e9f23a37"
+    },
+    {
+      "id": "0b29e4197be2",
+      "path": "miquel-images/adf25769a574bc85bdde.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 229617,
+      "hash": "5b0071aa3369ff69f0f0520b2615960a6d4e7b50fce9419ddcffe7f1dead8354"
+    },
+    {
+      "id": "6516f900f3a5",
+      "path": "miquel-images/d2d5d9200d0e52e7d832.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 158048,
+      "hash": "be0114d6ac25d9b46025af258fb8cc4907a339c45047ba7470a76f2df6ec47fe"
+    },
+    {
+      "id": "b13ed4d410f2",
+      "path": "miquel-images/3e24f05d5ec0764e8900.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 50436,
+      "hash": "2730d346391ab6f1c345e7e15a09e0aff628a789ddfd773defae82d2e243dc5e"
+    },
+    {
+      "id": "9cb6d4ec83cd",
+      "path": "miquel-images/d5103c027ca81609cebc.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 187074,
+      "hash": "702d31840d1dabd4a71261f66b8f839314cc3322b16689b6bdb6c0d808ba356a"
+    },
+    {
+      "id": "d750b4781363",
+      "path": "miquel-images/b8f70723d16b32106f51.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 24426,
+      "hash": "d99012e076ad5f31b3c7d80b20429c982d650b0b431f730cadb116f1afb95ff9"
+    },
+    {
+      "id": "780936ae844e",
+      "path": "miquel-images/0bbd6eaac4352b7d8355.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 50447,
+      "hash": "8cc065008160300586a460e4b09861b360fbf2ec70f8f5f3303b9a7faa9d59e9"
+    },
+    {
+      "id": "7591505b94ba",
+      "path": "miquel-images/9b7a643572d7e47299f4.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 123776,
+      "hash": "5b8c08e670cd0ce4ed79ba10adb72850c8c4dd7cd4eebf9864d63446b5c71d5d"
+    },
+    {
+      "id": "4433ac59ae48",
+      "path": "miquel-images/d7367a4ff86ae65b878d.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 32415,
+      "hash": "2480fb46524d7165be625cd890782b17ee046a814213f06f3715e568700721a4"
+    },
+    {
+      "id": "5ea8ab334542",
+      "path": "miquel-images/32f5e2642475f015db18.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 71334,
+      "hash": "bfc82090cee5f163a6cd7bece3ed418236bf52dddefbefc638c063d0876522dd"
+    },
+    {
+      "id": "28b932586217",
+      "path": "miquel-images/e0558db400714f533ce3.jpg",
+      "type": "file",
+      "format": "binary/jpg",
+      "size": 542021,
+      "hash": "8ac234e3ebd2151cf7ab5231ff0b8509cc96d96a891bb068217da974fd71249f"
+    },
+    {
+      "id": "9472bde092ed",
+      "path": "miquel-images/1eafb6925497e044cc90.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 540058,
+      "hash": "18f9465474ce9ced775f5aab6ded67a84355701ec0fa91b5757e286749cd728e"
+    },
+    {
+      "id": "82bcd71b0932",
+      "path": "src/assets",
+      "type": "directory",
+      "format": null,
+      "size": 0
+    },
+    {
+      "id": "64493c95a0a0",
+      "path": "src/counter.js",
+      "type": "file",
+      "format": "text/js",
+      "size": 247,
+      "hash": "7291271b8a0968819be49efef31dcdf3703eb2a3acc16b1495534df64940e4da",
+      "content": "export function setupCounter(element) {\n  let counter = 0\n  const setCounter = (count) => {\n    counter = count\n    element.innerHTML = `Count is ${counter}`\n  }\n  element.addEventListener('click', () => setCounter(counter + 1))\n  setCounter(0)\n}\n"
+    },
+    {
+      "id": "2dab782310e9",
+      "path": "src/style.css",
+      "type": "file",
+      "format": "text/css",
+      "size": 7420,
+      "hash": "23fd74e3dfda6eef0a74fc50c20484c0978209baddc2e104fb7a70f2db478212",
+      "content": "\n* {\n  box-sizing: border-box;\n  font-family: Arial, sans-serif;\n}\n\nhtml {\n  scroll-behavior: smooth;\n}\n\nbody {\n  margin: 0;\n  background-color: #dfdfdf;\n  color: #333333;\n}\n\na {\n  color: inherit;\n  text-decoration: none;\n}\n\nbutton {\n  cursor: pointer;\n}\n\n\n#top-header {\n  background-color: #315d3b;\n  color: white;\n  padding: 8px 5%;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 13px;\n}\n\n#top-header p {\n  margin: 0;\n}\n\n\nheader {\n  padding: 15px 5%;\n  border-bottom: 1px solid #eeeeee;\n}\n\n#header-content {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 30px;\n}\n\n#logo {\n  font-size: 27px;\n  font-weight: bold;\n  color: #315d3b;\n  display: flex;\n  flex-direction: column;\n}\n\n#logo span {\n  font-size: 12px;\n  letter-spacing: 4px;\n}\n\n#search-container {\n  display: flex;\n  width: 40%;\n}\n\n#search-container input {\n  width: 100%;\n  padding: 12px;\n  border: 1px solid #dddddd;\n  border-radius: 4px 0 0 4px;\n}\n\n#search-container button {\n  border: none;\n  padding: 0 20px;\n  background-color: #315d3b;\n  color: white;\n}\n\n#header-actions {\n  display: flex;\n  gap: 20px;\n  font-size: 14px;\n}\n\n\n#bottom-header {\n  display: flex;\n  justify-content: center;\n  gap: 35px;\n  padding: 15px;\n  border-bottom: 1px solid #eeeeee;\n  background-color: white;\n}\n\n#bottom-header a {\n  font-size: 14px;\n  font-weight: bold;\n}\n\n#bottom-header a:hover {\n  color: #4d8857;\n}\n\n\nmain section {\n  padding: 65px 8%;\n}\n\nh1 {\n  font-size: 45px;\n  margin: 15px 0;\n}\n\nh2 {\n  font-size: 30px;\n  margin-bottom: 20px;\n}\n\nh3 {\n  margin-top: 15px;\n}\n\n.subtitle {\n  color: #56845c;\n  font-weight: bold;\n  font-size: 13px;\n  letter-spacing: 2px;\n}\n\n/* BUTTONS */\n\n.button {\n  display: inline-block;\n  background-color: #315d3b;\n  color: white;\n  padding: 13px 22px;\n  border-radius: 4px;\n  margin-top: 15px;\n}\n\n.button:hover {\n  background-color: #24482d;\n}\n\n\n#home {\n  display: flex;\n  align-items: center;\n  gap: 40px;\n  background-color: #f5f7f2;\n}\n\n#hero-content {\n  flex: 1;\n}\n\n#home img {\n  width: 48%;\n  height: 350px;\n  object-fit: cover;\n  border-radius: 5px;\n}\n\n\n#categories {\n  text-align: center;\n}\n\n#categories-container {\n  display: grid;\n  grid-template-columns: repeat(6, 1fr);\n  gap: 20px;\n  margin-top: 35px;\n}\n\n.category-card {\n  border: 1px solid #eeeeee;\n  border-radius: 5px;\n  overflow: hidden;\n  padding-bottom: 10px;\n  transition: transform 0.2s;\n}\n\n.category-card:hover {\n  transform: translateY(-5px);\n}\n\n.category-card img {\n  width: 100%;\n  height: 130px;\n  object-fit: cover;\n}\n\n.category-card h3 {\n  font-size: 15px;\n}\n\n/* PRODUCT CATALOG */\n\n#products {\n  background-color: #f7f7f5;\n}\n\n#products-heading {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 30px;\n}\n\n#catalog {\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n  gap: 20px;\n}\n\n\n.product-card {\n  background-color: white;\n  border: 1px solid #eeeeee;\n  border-radius: 5px;\n  padding: 15px;\n  overflow: hidden;\n  transition: box-shadow 0.2s;\n}\n\n.product-card:hover {\n  box-shadow: 0 4px 15px #00000015;\n}\n\n.product-card img {\n  width: 100%;\n  height: 160px;\n  object-fit: contain;\n}\n\n.product-card h3 {\n  font-size: 16px;\n}\n\n.product-card p {\n  font-size: 13px;\n  color: #666666;\n}\n\n#pagination {\n  text-align: center;\n  margin-top: 35px;\n}\n\n#pagination button {\n  background-color: #315d3b;\n  color: white;\n  border: none;\n  padding: 12px 25px;\n  border-radius: 4px;\n}\n\n\n#local-products {\n  display: flex;\n  align-items: center;\n  gap: 50px;\n  background-color: #f5f7f2;\n}\n\n#local-products img {\n  width: 45%;\n  height: 300px;\n  object-fit: cover;\n}\n\n#local-products-content {\n  flex: 1;\n}\n\n\n#services {\n  text-align: center;\n}\n\n#services-container {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 20px;\n  margin-top: 35px;\n}\n\n.service-card {\n  text-align: left;\n  border: 1px solid #eeeeee;\n  border-radius: 5px;\n  overflow: hidden;\n  padding-bottom: 15px;\n}\n\n.service-card img {\n  width: 100%;\n  height: 170px;\n  object-fit: cover;\n}\n\n.service-card h3,\n.service-card p {\n  margin-left: 15px;\n  margin-right: 15px;\n}\n\n\n#about {\n  background-color: #f5f7f2;\n}\n\n#about-content {\n  max-width: 700px;\n  margin: auto;\n  text-align: center;\n  line-height: 1.7;\n}\n\n\n#schedule {\n  text-align: center;\n}\n\n#schedule-container {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n  margin-top: 30px;\n}\n\n.schedule-card {\n  border: 1px solid #eeeeee;\n  padding: 25px;\n  border-radius: 5px;\n}\n\n/* CONTACT */\n\n#contact {\n  background-color: #f7f7f5;\n  text-align: center;\n}\n\n#contact-container {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 50px;\n  text-align: left;\n  margin-top: 35px;\n}\n\n#contact-info {\n  line-height: 1.8;\n}\n\n#contact-form {\n  display: flex;\n  flex-direction: column;\n  gap: 15px;\n}\n\n#contact-form input,\n#contact-form textarea {\n  padding: 13px;\n  border: 1px solid #dddddd;\n  border-radius: 4px;\n  font-size: 14px;\n}\n\n#contact-form textarea {\n  height: 130px;\n  resize: vertical;\n}\n\n#contact-form button {\n  padding: 14px;\n  background-color: #315d3b;\n  color: white;\n  border: none;\n  border-radius: 4px;\n}\n\n\n#location iframe {\n  margin-top: 20px;\n  border-radius: 5px;\n}\n\n/* FOOTER */\n\nfooter {\n  background-color: #263d2b;\n  color: white;\n  padding: 50px 8% 20px;\n}\n\n#footer-content {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 35px;\n}\n\n#footer-content h3 {\n  font-size: 16px;\n}\n\n#footer-content p,\n#footer-content a {\n  display: block;\n  font-size: 13px;\n  color: #dddddd;\n  margin-bottom: 12px;\n}\n\n#footer-content a:hover {\n  color: white;\n}\n\n#copyright {\n  border-top: 1px solid #ffffff30;\n  margin-top: 35px;\n  padding-top: 20px;\n  display: flex;\n  justify-content: space-between;\n  font-size: 12px;\n}\n\n\n@media screen and (max-width: 1000px) {\n\n  #catalog {\n    grid-template-columns: repeat(3, 1fr);\n  }\n\n  #categories-container {\n    grid-template-columns: repeat(3, 1fr);\n  }\n\n  #services-container {\n    grid-template-columns: repeat(2, 1fr);\n  }\n\n  #header-content {\n    flex-wrap: wrap;\n  }\n\n  #search-container {\n    width: 100%;\n    order: 3;\n  }\n\n}\n\n\n@media screen and (max-width: 600px) {\n\n  #top-header {\n    flex-direction: column;\n    gap: 5px;\n    text-align: center;\n  }\n\n  #header-content {\n    justify-content: center;\n  }\n\n  #header-actions {\n    display: none;\n  }\n\n  #bottom-header {\n    justify-content: flex-start;\n    overflow-x: auto;\n    gap: 22px;\n    white-space: nowrap;\n  }\n\n  main section {\n    padding: 40px 5%;\n  }\n\n  #home {\n    flex-direction: column;\n  }\n\n  #home img {\n    width: 100%;\n    height: 230px;\n  }\n\n  h1 {\n    font-size: 32px;\n  }\n\n  h2 {\n    font-size: 25px;\n  }\n\n  #categories-container {\n    grid-template-columns: repeat(2, 1fr);\n  }\n\n  #catalog {\n    grid-template-columns: repeat(2, 1fr);\n    gap: 10px;\n  }\n\n  .product-card {\n    padding: 10px;\n  }\n\n  .product-card img {\n    height: 120px;\n  }\n\n  #products-heading {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n\n  #local-products {\n    flex-direction: column;\n  }\n\n  #local-products img {\n    width: 100%;\n  }\n\n  #services-container {\n    grid-template-columns: 1fr;\n  }\n\n  #schedule-container {\n    grid-template-columns: 1fr;\n  }\n\n  #contact-container {\n    grid-template-columns: 1fr;\n  }\n\n  #footer-content {\n    grid-template-columns: repeat(2, 1fr);\n  }\n\n  #copyright {\n    flex-direction: column;\n    gap: 10px;\n  }\n\n}\n"
+    },
+    {
+      "id": "be0722d4be8a",
+      "path": "src/CatalogLoader.js",
+      "type": "file",
+      "format": "text/js",
+      "size": 1967,
+      "hash": "b158b2c4084b36e2d24581fee910b6e16ec9548738cf454aa031d682c06a992c",
+      "content": "\nlet catalogElement = document.getElementById(\"catalog\");\n\nlet catalogObj;\nlet pagination = 0;\nconst productsPerPage = 20;\n\nasync function loadCatalog() {\n    const response = await fetch(\"/products.json\");\n    catalogObj = await response.json();\n\n    loadCatalogFunction();\n}\n\nfunction loadCatalogFunction() {\n    let limit = pagination + productsPerPage;\n\n    while (pagination < limit && pagination < catalogObj.products.length) {\n        let product = catalogObj.products[pagination];\n        let productElement = createProductObject(product);\n\n        catalogElement.appendChild(productElement);\n\n        pagination++;\n    }\n\n    updatePaginationButton();\n}\n\nfunction createProductObject(product) {\n    let container = document.createElement(\"article\");\n\n    let name = document.createElement(\"h3\");\n    name.innerText = product.name;\n\n    let brand = document.createElement(\"p\");\n    brand.innerText = product.brand;\n\n    let image = document.createElement(\"img\");\n    image.src = product.image;\n    image.alt = product.name;\n\n    let description = document.createElement(\"p\");\n    description.innerText = product.description;\n\n    let price = document.createElement(\"p\");\n    price.innerText = product.price ?? \"Preu no disponible\";\n\n    let quantity = document.createElement(\"p\");\n    quantity.innerText = product.quantity;\n\n    let barcode = document.createElement(\"p\");\n    barcode.innerText = product.barcode;\n\n    container.append(\n        image, name, brand, description, price, quantity, barcode\n    );\n    container.classList.add(\"product-card\");\n\n    return container;\n}\n\nfunction updatePaginationButton() {\n    if (pagination >= catalogObj.products.length) {\n        paginationButton.remove();\n    }\n}\n\nlet paginationButton = document.createElement(\"button\");\npaginationButton.innerText = \"Carregar més productes\";\npaginationButton.addEventListener(\"click\", loadCatalogFunction);\n\ndocument.body.appendChild(paginationButton);\n\nloadCatalog().then();\n"
+    },
+    {
+      "id": "1c90ff38a082",
+      "path": "src/main.js",
+      "type": "file",
+      "format": "text/js",
+      "size": 2560,
+      "hash": "c08745dabe5553ed98fd8eadae2190822008b945ae21afd701c70bd456e3ace3",
+      "content": "import './style.css'\nimport heroImg from './assets/hero.png'\nimport javascriptLogo from './assets/javascript.svg'\nimport viteLogo from './assets/vite.svg'\nimport { setupCounter } from './counter.js'\n\ndocument.querySelector('#app').innerHTML = `\n<section id=\"center\">\n  <div class=\"hero\">\n    <img src=\"${heroImg}\" class=\"base\" width=\"170\" height=\"179\">\n    <img src=\"${javascriptLogo}\" class=\"framework\" alt=\"JavaScript logo\"/>\n    <img src=\"${viteLogo}\" class=\"vite\" alt=\"Vite logo\" />\n  </div>\n  <div>\n    <h1>Get started</h1>\n    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>\n  </div>\n  <button id=\"counter\" type=\"button\" class=\"counter\"></button>\n</section>\n\n<div class=\"ticks\"></div>\n\n<section id=\"next-steps\">\n  <div id=\"docs\">\n    <svg class=\"icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#documentation-icon\"></use></svg>\n    <h2>Documentation</h2>\n    <p>Your questions, answered</p>\n    <ul>\n      <li>\n        <a href=\"https://vite.dev/\" target=\"_blank\">\n          <img class=\"logo\" src=\"${viteLogo}\" alt=\"\" />\n          Explore Vite\n        </a>\n      </li>\n      <li>\n        <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript\" target=\"_blank\">\n          <img class=\"button-icon\" src=\"${javascriptLogo}\" alt=\"\">\n          Learn more\n        </a>\n      </li>\n    </ul>\n  </div>\n  <div id=\"social\">\n    <svg class=\"icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#social-icon\"></use></svg>\n    <h2>Connect with us</h2>\n    <p>Join the Vite community</p>\n    <ul>\n      <li><a href=\"https://github.com/vitejs/vite\" target=\"_blank\"><svg class=\"button-icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#github-icon\"></use></svg>GitHub</a></li>\n      <li><a href=\"https://chat.vite.dev/\" target=\"_blank\"><svg class=\"button-icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#discord-icon\"></use></svg>Discord</a></li>\n      <li><a href=\"https://x.com/vite_js\" target=\"_blank\"><svg class=\"button-icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#x-icon\"></use></svg>X.com</a></li>\n      <li><a href=\"https://bsky.app/profile/vite.dev\" target=\"_blank\"><svg class=\"button-icon\" role=\"presentation\" aria-hidden=\"true\"><use href=\"/icons.svg#bluesky-icon\"></use></svg>Bluesky</a></li>\n    </ul>\n  </div>\n</section>\n\n<div class=\"ticks\"></div>\n<section id=\"spacer\"></section>\n`\n\nsetupCounter(document.querySelector('#counter'))\n\n\n\n\n\n\n\n\n\netc();\n\n\n\n\nlet etc = () => {\n    console.log(\"niggga\")\n}\n\netc();\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "46c124a15cbd",
+      "path": "src/change.js",
+      "type": "file",
+      "format": "text/js",
+      "size": 102,
+      "hash": "b810cf9faa95c8becccaf35ebecae1e28633316305337a0f2a38dbbce9f9bc2b",
+      "content": "\n\nlet etc = () => {\n    console.log(\"niggga\")\n}\n\nlet array = [1, 2, 3, 4, 5, 6]\n\nconsole.log(2[array])"
+    },
+    {
+      "id": "563e52944489",
+      "path": "src/assets/vite.svg",
+      "type": "file",
+      "format": "text/svg",
+      "size": 8709,
+      "hash": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"77\" height=\"47\" fill=\"none\" aria-labelledby=\"vite-logo-title\" viewBox=\"0 0 77 47\"><title id=\"vite-logo-title\">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill=\"#9135ff\" d=\"M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z\"/><mask id=\"a\" width=\"48\" height=\"47\" x=\"14\" y=\"0\" maskUnits=\"userSpaceOnUse\" style=\"mask-type:alpha\"><path fill=\"#000\" d=\"M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z\"/></mask><g mask=\"url(#a)\"><g filter=\"url(#b)\"><ellipse cx=\"5.508\" cy=\"14.704\" fill=\"#eee6ff\" rx=\"5.508\" ry=\"14.704\" transform=\"rotate(269.814 20.96 11.29)scale(-1 1)\"/></g><g filter=\"url(#c)\"><ellipse cx=\"10.399\" cy=\"29.851\" fill=\"#eee6ff\" rx=\"10.399\" ry=\"29.851\" transform=\"rotate(89.814 -16.902 -8.275)scale(1 -1)\"/></g><g filter=\"url(#d)\"><ellipse cx=\"5.508\" cy=\"30.487\" fill=\"#8900ff\" rx=\"5.508\" ry=\"30.487\" transform=\"rotate(89.814 -19.197 -7.127)scale(1 -1)\"/></g><g filter=\"url(#e)\"><ellipse cx=\"5.508\" cy=\"30.599\" fill=\"#8900ff\" rx=\"5.508\" ry=\"30.599\" transform=\"rotate(89.814 -25.928 4.177)scale(1 -1)\"/></g><g filter=\"url(#f)\"><ellipse cx=\"5.508\" cy=\"30.599\" fill=\"#8900ff\" rx=\"5.508\" ry=\"30.599\" transform=\"rotate(89.814 -25.738 5.52)scale(1 -1)\"/></g><g filter=\"url(#g)\"><ellipse cx=\"14.072\" cy=\"22.078\" fill=\"#eee6ff\" rx=\"14.072\" ry=\"22.078\" transform=\"rotate(93.35 31.245 55.578)scale(-1 1)\"/></g><g filter=\"url(#h)\"><ellipse cx=\"3.47\" cy=\"21.501\" fill=\"#8900ff\" rx=\"3.47\" ry=\"21.501\" transform=\"rotate(89.009 35.419 55.202)scale(-1 1)\"/></g><g filter=\"url(#i)\"><ellipse cx=\"3.47\" cy=\"21.501\" fill=\"#8900ff\" rx=\"3.47\" ry=\"21.501\" transform=\"rotate(89.009 35.419 55.202)scale(-1 1)\"/></g><g filter=\"url(#j)\"><ellipse cx=\"14.592\" cy=\"9.743\" fill=\"#8900ff\" rx=\"4.407\" ry=\"29.108\" transform=\"rotate(39.51 14.592 9.743)\"/></g><g filter=\"url(#k)\"><ellipse cx=\"61.728\" cy=\"-5.321\" fill=\"#8900ff\" rx=\"4.407\" ry=\"29.108\" transform=\"rotate(37.892 61.728 -5.32)\"/></g><g filter=\"url(#l)\"><ellipse cx=\"55.618\" cy=\"7.104\" fill=\"#00c2ff\" rx=\"5.971\" ry=\"9.665\" transform=\"rotate(37.892 55.618 7.104)\"/></g><g filter=\"url(#m)\"><ellipse cx=\"12.326\" cy=\"39.103\" fill=\"#8900ff\" rx=\"4.407\" ry=\"29.108\" transform=\"rotate(37.892 12.326 39.103)\"/></g><g filter=\"url(#n)\"><ellipse cx=\"12.326\" cy=\"39.103\" fill=\"#8900ff\" rx=\"4.407\" ry=\"29.108\" transform=\"rotate(37.892 12.326 39.103)\"/></g><g filter=\"url(#o)\"><ellipse cx=\"49.857\" cy=\"30.678\" fill=\"#8900ff\" rx=\"4.407\" ry=\"29.108\" transform=\"rotate(37.892 49.857 30.678)\"/></g><g filter=\"url(#p)\"><ellipse cx=\"52.623\" cy=\"33.171\" fill=\"#00c2ff\" rx=\"5.971\" ry=\"15.297\" transform=\"rotate(37.892 52.623 33.17)\"/></g></g><path d=\"M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789\" class=\"parenthesis\"/><defs><filter id=\"b\" width=\"60.045\" height=\"41.654\" x=\"-5.564\" y=\"16.92\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"7.659\"/></filter><filter id=\"c\" width=\"90.34\" height=\"51.437\" x=\"-40.407\" y=\"-6.762\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"7.659\"/></filter><filter id=\"d\" width=\"79.355\" height=\"29.4\" x=\"-35.435\" y=\"2.801\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"e\" width=\"79.579\" height=\"29.4\" x=\"-30.84\" y=\"20.8\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"f\" width=\"79.579\" height=\"29.4\" x=\"-29.307\" y=\"21.949\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"g\" width=\"74.749\" height=\"58.852\" x=\"29.961\" y=\"-17.13\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"7.659\"/></filter><filter id=\"h\" width=\"61.377\" height=\"25.362\" x=\"37.754\" y=\"3.055\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"i\" width=\"61.377\" height=\"25.362\" x=\"37.754\" y=\"3.055\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"j\" width=\"56.045\" height=\"63.649\" x=\"-13.43\" y=\"-22.082\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"k\" width=\"54.814\" height=\"64.646\" x=\"34.321\" y=\"-37.644\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"l\" width=\"33.541\" height=\"35.313\" x=\"38.847\" y=\"-10.552\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"m\" width=\"54.814\" height=\"64.646\" x=\"-15.081\" y=\"6.78\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"n\" width=\"54.814\" height=\"64.646\" x=\"-15.081\" y=\"6.78\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"o\" width=\"54.814\" height=\"64.646\" x=\"22.45\" y=\"-1.645\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter><filter id=\"p\" width=\"39.409\" height=\"43.623\" x=\"32.919\" y=\"11.36\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17286\" stdDeviation=\"4.596\"/></filter></defs></svg>\n"
+    },
+    {
+      "id": "68b8a5cb7a82",
+      "path": "src/assets/hero.png",
+      "type": "file",
+      "format": "binary/png",
+      "size": 13057,
+      "hash": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c"
+    },
+    {
+      "id": "a6858b0a21f0",
+      "path": "src/assets/javascript.svg",
+      "type": "file",
+      "format": "text/svg",
+      "size": 863,
+      "hash": "5c16f64d7e77fb23372f24dc8c93688209aaab1b1cf7a3d0a278ed2500ebdd4e",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" width=\"32\" height=\"32\" viewBox=\"0 0 256 256\"><path fill=\"#F7DF1E\" d=\"M0 0h256v256H0V0Z\"/><path d=\"m67.312 213.932l19.59-11.856c3.78 6.701 7.218 12.371 15.465 12.371c7.905 0 12.89-3.092 12.89-15.12v-81.798h24.057v82.138c0 24.917-14.606 36.259-35.916 36.259c-19.245 0-30.416-9.967-36.087-21.996m85.07-2.576l19.588-11.341c5.157 8.421 11.859 14.607 23.715 14.607c9.969 0 16.325-4.984 16.325-11.858c0-8.248-6.53-11.17-17.528-15.98l-6.013-2.58c-17.357-7.387-28.87-16.667-28.87-36.257c0-18.044 13.747-31.792 35.228-31.792c15.294 0 26.292 5.328 34.196 19.247l-18.732 12.03c-4.125-7.389-8.591-10.31-15.465-10.31c-7.046 0-11.514 4.468-11.514 10.31c0 7.217 4.468 10.14 14.778 14.608l6.014 2.577c20.45 8.765 31.963 17.7 31.963 37.804c0 21.654-17.012 33.51-39.867 33.51c-22.339 0-36.774-10.654-43.819-24.574\"/></svg>\n"
+    },
+    {
+      "id": "275d85715156",
+      "path": "public/favicon.svg",
+      "type": "file",
+      "format": "text/svg",
+      "size": 9523,
+      "hash": "ceeac38434be7a3b4d0f68b8cd8aa2b9ae78c260d6343087c6e095f8031ce4ff",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"46\" fill=\"none\" viewBox=\"0 0 48 46\"><path fill=\"#863bff\" d=\"M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z\" style=\"fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1\"/><mask id=\"a\" width=\"48\" height=\"46\" x=\"0\" y=\"0\" maskUnits=\"userSpaceOnUse\" style=\"mask-type:alpha\"><path fill=\"#000\" d=\"M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z\" style=\"fill:#000;fill-opacity:1\"/></mask><g mask=\"url(#a)\"><g filter=\"url(#b)\"><ellipse cx=\"5.508\" cy=\"14.704\" fill=\"#ede6ff\" rx=\"5.508\" ry=\"14.704\" style=\"fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1\" transform=\"matrix(.00324 1 1 -.00324 -4.47 31.516)\"/></g><g filter=\"url(#c)\"><ellipse cx=\"10.399\" cy=\"29.851\" fill=\"#ede6ff\" rx=\"10.399\" ry=\"29.851\" style=\"fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1\" transform=\"matrix(.00324 1 1 -.00324 -39.328 7.883)\"/></g><g filter=\"url(#d)\"><ellipse cx=\"5.508\" cy=\"30.487\" fill=\"#7e14ff\" rx=\"5.508\" ry=\"30.487\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(89.814 -25.913 -14.639)scale(1 -1)\"/></g><g filter=\"url(#e)\"><ellipse cx=\"5.508\" cy=\"30.599\" fill=\"#7e14ff\" rx=\"5.508\" ry=\"30.599\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(89.814 -32.644 -3.334)scale(1 -1)\"/></g><g filter=\"url(#f)\"><ellipse cx=\"5.508\" cy=\"30.599\" fill=\"#7e14ff\" rx=\"5.508\" ry=\"30.599\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"matrix(.00324 1 1 -.00324 -34.34 30.47)\"/></g><g filter=\"url(#g)\"><ellipse cx=\"14.072\" cy=\"22.078\" fill=\"#ede6ff\" rx=\"14.072\" ry=\"22.078\" style=\"fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1\" transform=\"rotate(93.35 24.506 48.493)scale(-1 1)\"/></g><g filter=\"url(#h)\"><ellipse cx=\"3.47\" cy=\"21.501\" fill=\"#7e14ff\" rx=\"3.47\" ry=\"21.501\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(89.009 28.708 47.59)scale(-1 1)\"/></g><g filter=\"url(#i)\"><ellipse cx=\"3.47\" cy=\"21.501\" fill=\"#7e14ff\" rx=\"3.47\" ry=\"21.501\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(89.009 28.708 47.59)scale(-1 1)\"/></g><g filter=\"url(#j)\"><ellipse cx=\".387\" cy=\"8.972\" fill=\"#7e14ff\" rx=\"4.407\" ry=\"29.108\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(39.51 .387 8.972)\"/></g><g filter=\"url(#k)\"><ellipse cx=\"47.523\" cy=\"-6.092\" fill=\"#7e14ff\" rx=\"4.407\" ry=\"29.108\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(37.892 47.523 -6.092)\"/></g><g filter=\"url(#l)\"><ellipse cx=\"41.412\" cy=\"6.333\" fill=\"#47bfff\" rx=\"5.971\" ry=\"9.665\" style=\"fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1\" transform=\"rotate(37.892 41.412 6.333)\"/></g><g filter=\"url(#m)\"><ellipse cx=\"-1.879\" cy=\"38.332\" fill=\"#7e14ff\" rx=\"4.407\" ry=\"29.108\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(37.892 -1.88 38.332)\"/></g><g filter=\"url(#n)\"><ellipse cx=\"-1.879\" cy=\"38.332\" fill=\"#7e14ff\" rx=\"4.407\" ry=\"29.108\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(37.892 -1.88 38.332)\"/></g><g filter=\"url(#o)\"><ellipse cx=\"35.651\" cy=\"29.907\" fill=\"#7e14ff\" rx=\"4.407\" ry=\"29.108\" style=\"fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1\" transform=\"rotate(37.892 35.651 29.907)\"/></g><g filter=\"url(#p)\"><ellipse cx=\"38.418\" cy=\"32.4\" fill=\"#47bfff\" rx=\"5.971\" ry=\"15.297\" style=\"fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1\" transform=\"rotate(37.892 38.418 32.4)\"/></g></g><defs><filter id=\"b\" width=\"60.045\" height=\"41.654\" x=\"-19.77\" y=\"16.149\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"7.659\"/></filter><filter id=\"c\" width=\"90.34\" height=\"51.437\" x=\"-54.613\" y=\"-7.533\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"7.659\"/></filter><filter id=\"d\" width=\"79.355\" height=\"29.4\" x=\"-49.64\" y=\"2.03\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"e\" width=\"79.579\" height=\"29.4\" x=\"-45.045\" y=\"20.029\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"f\" width=\"79.579\" height=\"29.4\" x=\"-43.513\" y=\"21.178\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"g\" width=\"74.749\" height=\"58.852\" x=\"15.756\" y=\"-17.901\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"7.659\"/></filter><filter id=\"h\" width=\"61.377\" height=\"25.362\" x=\"23.548\" y=\"2.284\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"i\" width=\"61.377\" height=\"25.362\" x=\"23.548\" y=\"2.284\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"j\" width=\"56.045\" height=\"63.649\" x=\"-27.636\" y=\"-22.853\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"k\" width=\"54.814\" height=\"64.646\" x=\"20.116\" y=\"-38.415\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"l\" width=\"33.541\" height=\"35.313\" x=\"24.641\" y=\"-11.323\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"m\" width=\"54.814\" height=\"64.646\" x=\"-29.286\" y=\"6.009\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"n\" width=\"54.814\" height=\"64.646\" x=\"-29.286\" y=\"6.009\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"o\" width=\"54.814\" height=\"64.646\" x=\"8.244\" y=\"-2.416\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter><filter id=\"p\" width=\"39.409\" height=\"43.623\" x=\"18.713\" y=\"10.588\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feGaussianBlur result=\"effect1_foregroundBlur_2002_17158\" stdDeviation=\"4.596\"/></filter></defs></svg>\n"
+    },
+    {
+      "id": "ffe00e1d5364",
+      "path": "public/icons.svg",
+      "type": "file",
+      "format": "text/svg",
+      "size": 5031,
+      "hash": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\">\n  <symbol id=\"bluesky-icon\" viewBox=\"0 0 16 17\">\n    <g clip-path=\"url(#bluesky-clip)\"><path fill=\"#08060d\" d=\"M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099\"/></g>\n    <defs><clipPath id=\"bluesky-clip\"><path fill=\"#fff\" d=\"M.1.85h15.3v15.3H.1z\"/></clipPath></defs>\n  </symbol>\n  <symbol id=\"discord-icon\" viewBox=\"0 0 20 19\">\n    <path fill=\"#08060d\" d=\"M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82\"/>\n  </symbol>\n  <symbol id=\"documentation-icon\" viewBox=\"0 0 21 20\">\n    <path fill=\"none\" stroke=\"#aa3bff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.35\" d=\"m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321\"/>\n    <path fill=\"none\" stroke=\"#aa3bff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.35\" d=\"M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66\"/>\n    <path fill=\"none\" stroke=\"#aa3bff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.35\" d=\"M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777\"/>\n  </symbol>\n  <symbol id=\"github-icon\" viewBox=\"0 0 19 19\">\n    <path fill=\"#08060d\" fill-rule=\"evenodd\" d=\"M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844\" clip-rule=\"evenodd\"/>\n  </symbol>\n  <symbol id=\"social-icon\" viewBox=\"0 0 20 20\">\n    <path fill=\"none\" stroke=\"#aa3bff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.35\" d=\"M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0\"/>\n    <path fill=\"none\" stroke=\"#aa3bff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.35\" d=\"M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0\"/>\n  </symbol>\n  <symbol id=\"x-icon\" viewBox=\"0 0 19 19\">\n    <path fill=\"#08060d\" fill-rule=\"evenodd\" d=\"M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z\" clip-rule=\"evenodd\"/>\n  </symbol>\n</svg>\n"
+    }
+  ]
+}
